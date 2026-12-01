@@ -1,17 +1,36 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
 {% import "_foreign.html" as f %}
+{% import "_befund.html" as b %}
 {% block title %}Wirkstoff {{ s.label }}{% endblock %}
+{% block head %}{% if s.new %}<meta name="robots" content="noindex">
+{% endif %}{% endblock %}
 {% block main %}
 <div class="radar r-sub">
-<p class="crumb"><a href="{{ root }}wirkstoffe/">Wirkstoffe A–Z</a></p>
+<p class="crumb"><a href="{{ root }}wirkstoffe/">Wirkstoffe A–Z</a> › <a href="{{ root }}{{ s.letter_path }}">{{ "0–9" if s.letter == "#" else s.letter }}</a></p>
 <h1 class="page-title">Wirkstoff: {{ s.label }}</h1>
+{% if s.new %}
+<dl class="tiles r-tiles">
+ {{ m.readout("Zugelassene Arzneispezialitäten", s.n_products) }}
+ {{ m.readout("Zusammensetzungen", s.catalogue|length) }}
+ {% if s.reg_atc %}{{ m.readout("ATC", s.reg_atc|join(", "), small=true) }}{% endif %}
+</dl>
+<p class="lead">Alle zugelassenen Arzneispezialitäten mit diesem Wirkstoff laut BASG-Arzneispezialitätenregister{% if s.n_archived == 0 %}; keine davon hat eine Packung im Archiv der BASG-Liste (seit {{ KAT.archive_from }}){% endif %}. Zusammenfassung von Salzformen zum Grundstoff: {{ m.own() }}</p>
+
+{{ b.section(s, root, sid) }}
+
+<section id="disclaimer" class="block notice-block" aria-labelledby="disc-h">
+ <h2 id="disc-h">Hinweis</h2>
+ <p>Die Angaben zu Arzneispezialitäten gleicher Zusammensetzung sind nur ein Hinweis für Rückfragen bei Großhandel oder Zulassungsinhaber. Sie sind <strong>keine Therapie- oder Austauschempfehlung</strong> und sagen nichts über die tatsächliche Verfügbarkeit aus. Die Entscheidung über eine Umstellung liegt bei den behandelnden Fachleuten.</p>
+</section>
+{% else %}
 <dl class="tiles r-tiles">
  {{ m.readout("Packungen im Archiv", s.packages|length) }}
  {{ m.readout("in aktueller Liste", s.current) }}
  {{ m.readout("aktiv eingeschränkt", s.active) }}
+ {{ m.readout("zugelassen (BASG-Register)", s.n_products) }}
 </dl>
-<p class="lead">Alle Packungen mit diesem Wirkstoff aus dem Archiv der BASG-Liste. Zusammenfassung von Salzformen zum Grundstoff: {{ m.own() }}</p>
+<p class="lead">Alle Packungen mit diesem Wirkstoff aus dem Archiv der BASG-Liste{% if s.catalogue %} und alle zugelassenen Arzneispezialitäten laut BASG-Arzneispezialitätenregister mit ihrem Meldestatus beim BASG{% endif %}. Zusammenfassung von Salzformen zum Grundstoff: {{ m.own() }}</p>
 
 <section id="reported-packages" class="block" aria-labelledby="rep-h">
  <h2 id="rep-h">Gemeldete Packungen</h2>
@@ -27,33 +46,40 @@
  </div>
 </section>
 
+{{ b.section(s, root, sid) }}
+
 <section id="unreported-equivalents" class="block own" aria-labelledby="unrep-h">
- <h2 id="unrep-h">Nicht gemeldete gleichwertige Packungen {{ m.own() }}</h2>
- <p class="small">Gleichwertig heißt hier: gleiche Wirkstoffe, gleiche Stärke und gleiche Darreichungsform laut ASP-Liste{% if asp_version %} (Version {{ asp_version }}){% endif %}. Die Spalte „lieferbar“ ist die Angabe der ASP-Liste, nicht geprüft.</p>
- {% for g in s.groups %}
- <div class="table-wrap" tabindex="0">
- <table class="rows">
-  <caption>{{ g.equiv_key }}: <span class="num">{{ g.authorised }}</span> zugelassene Packungen, <span class="num">{{ g.reported }}</span> gemeldet, <span class="num">{{ g.unreported|length }}</span> nicht gemeldet</caption>
-  <thead><tr><th scope="col">Packung (ASP-Liste)</th><th scope="col">PZN</th><th scope="col">Zulassungsinhaber</th><th scope="col">lieferbar (ASP)</th><th scope="col">BASG-Liste (aktuell)</th></tr></thead>
-  <tbody>
-  {% for u in g.unreported %}
-   <tr><th scope="row">{% if u.p %}<a href="{{ root }}{{ u.p.path }}">{{ u.name }}</a>{% else %}{{ u.name }}{% endif %}</th><td class="num" data-l="PZN">{{ u.pzn }}</td><td data-l="Zulassungsinhaber">{{ u.inhaber }}</td><td data-l="lieferbar (ASP)">{{ "ja" if u.lieferbar else "nein" }}</td><td data-l="BASG-Liste">{{ u.basg_status or "nicht gelistet" }}</td></tr>
-  {% else %}
-   <tr><td colspan="5">Alle Packungen dieser Gruppe sind gemeldet.</td></tr>
-  {% endfor %}
-  </tbody>
- </table>
- </div>
+ <h2 id="unrep-h">Arzneispezialitäten gleicher Zusammensetzung {{ m.own() }}</h2>
+ <p class="small">Zu jeder heute gemeldeten Packung dieser Seite alle zugelassenen Arzneispezialitäten mit gleichen Wirkstoffen, gleicher Stärke und gleicher Darreichungsform laut {{ b.register_source() }}; nicht gemeldete zuerst. Bezeichnung, Zulassungsnummer, Inhaber und „Einstellung des In-Verkehr-Bringens gemeldet“ wie im Register; „Status laut BASG-Liste“ zeigt die Packungen der Arzneispezialität auf der BASG-Liste vom <span class="num">{{ sid }}</span>.</p>
+ {% for g in s.equivalents %}
+ {% set n = g.rows|length %}
+ <details class="grp eq-grp"{% if not s.equivalents_fold %} open{% endif %}>
+  <summary><span class="grp-k eq-k">{{ g.key }}</span> <span class="grp-n"><span class="num">{{ n }}</span> zugelassene Arzneispezialität{{ "en" if n != 1 }}, <span class="num">{{ g.reported }}</span> heute gemeldet, <span class="num">{{ g.unreported }}</span> nicht gemeldet</span></summary>
+  <div class="table-wrap" tabindex="0">
+  <table class="rows eq">
+   <caption class="vh">{{ g.key }}</caption>
+   <thead><tr><th scope="col">Arzneispezialität</th><th scope="col">Zulassungsnummer</th><th scope="col">Zulassungsinhaber</th><th scope="col">Einstellung gemeldet</th><th scope="col">Status laut BASG-Liste</th></tr></thead>
+   <tbody>
+   {% for r in g.rows %}
+    <tr><th scope="row"><a href="{{ root }}{{ r.href }}">{{ r.p.name }}</a></th><td class="num" data-l="Zulassungsnummer">{{ r.p.zl }}</td><td data-l="Zulassungsinhaber">{{ b.holder(r.p) or "–" }}</td><td data-l="Einstellung des In-Verkehr-Bringens gemeldet">{{ "Ja" if r.p.stop else "–" }}</td><td data-l="Status laut BASG-Liste">{{ b.today(r, root) }}</td></tr>
+   {% endfor %}
+   </tbody>
+  </table>
+  </div>
+ </details>
  {% else %}
- <p>Keine Vergleichsgruppe: Es ist keine Packung mit diesem Wirkstoff in der aktuellen BASG-Liste, oder die gemeldeten Packungen sind in der ASP-Liste nicht zuzuordnen.</p>
+ <p>Keine Vergleichsgruppe: Heute ist keine Packung mit diesem Wirkstoff gemeldet, oder die gemeldeten Packungen sind im BASG-Register nicht zuzuordnen{% if s.equivalents_unknown %} oder dort ohne Stärke{% endif %}.</p>
  {% endfor %}
+ {% if s.equivalents and s.equivalents_unknown %}<p class="small">Bei <span class="num">{{ s.equivalents_unknown }}</span> weiteren Zusammensetzung{{ "en" if s.equivalents_unknown != 1 }} gemeldeter Packungen nennt das Register keine Stärke; dafür gibt es keine Vergleichsgruppe.</p>{% endif %}
 </section>
 
 {{ f.foreign_section(s.foreign, s.atc5s|join(", "), false) }}
 
 <section id="disclaimer" class="block notice-block" aria-labelledby="disc-h">
  <h2 id="disc-h">Hinweis</h2>
- <p>Die Liste nicht gemeldeter Packungen ist nur ein Hinweis für Rückfragen bei Großhandel oder Zulassungsinhaber. Sie ist <strong>keine Therapie- oder Austauschempfehlung</strong> und sagt nichts über die tatsächliche Verfügbarkeit aus. Die Entscheidung über eine Umstellung liegt bei den behandelnden Fachleuten.</p>
+ <p>Die Angaben zu Arzneispezialitäten gleicher Zusammensetzung sind nur ein Hinweis für Rückfragen bei Großhandel oder Zulassungsinhaber. Sie sind <strong>keine Therapie- oder Austauschempfehlung</strong> und sagen nichts über die tatsächliche Verfügbarkeit aus. Die Entscheidung über eine Umstellung liegt bei den behandelnden Fachleuten.</p>
 </section>
+{% endif %}
 </div>
 {% endblock %}
+{% block scripts %}{% if s.catalogue %}<script src="{{ root }}assets/befund.js" defer></script>{% endif %}{% endblock %}

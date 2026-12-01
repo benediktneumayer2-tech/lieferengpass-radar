@@ -7,17 +7,8 @@
   <p class="lg">Arzneimittel-Engpässe in Österreich</p>
   <h1 class="hero-title">Lage heute</h1>
  </div>
- <section id="search" class="start-search" aria-labelledby="search-h">
-  <h2 id="search-h" class="vh">Packung oder Wirkstoff suchen</h2>
-  <form action="{{ root }}wirkstoffe/" method="get" role="search" data-search data-root="{{ root }}">
-   <label class="vh" for="q">Handelsname, Wirkstoff oder PZN</label>
-   <div class="search-row">
-    <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Handelsname, Wirkstoff oder PZN" aria-describedby="search-hint" aria-controls="search-results">
-    <button class="key key-signal" type="submit">{{ m.icon("search") }}Suchen</button>
-   </div>
-   <p id="search-hint" class="hint">Ohne JavaScript führt die Suche zur <a href="{{ root }}wirkstoffe/">Wirkstoffliste A–Z</a>.</p>
-  </form>
-  <div id="search-results" class="search-results" aria-live="polite"></div>
+ <section id="search" class="start-search" aria-label="Arzneimittel suchen">
+  {{ m.search_form(root, "Arzneimittel suchen (Name, Wirkstoff, Zulassungsnummer oder PZN)") }}
  </section>
 </div>
 
@@ -95,7 +86,7 @@
 
 <section id="early-warning" class="block own" aria-labelledby="ew-h">
  <h2 id="ew-h">Frühwarnung {{ m.own() }}</h2>
- <p>In Österreich lieferbar, aber in mindestens zwei anderen Ländern gerade als Engpass gemeldet: <a href="{{ root }}fruehwarnung/"><span class="num">{{ (fw_counts.A or 0) + (fw_counts.B or 0) + (fw_counts.C or 0) }}</span> Wirkstoffe</a>, davon <span class="num">{{ fw_counts.A or 0 }}</span> in fünf oder mehr Ländern (Stufe A). Ein Hinweis, keine Prognose.</p>
+ <p>In Österreich ohne BASG-Meldung, aber in mindestens zwei anderen Ländern gerade als Engpass gemeldet: <a href="{{ root }}fruehwarnung/"><span class="num">{{ (fw_counts.A or 0) + (fw_counts.B or 0) + (fw_counts.C or 0) }}</span> Wirkstoffe</a>, davon <span class="num">{{ fw_counts.A or 0 }}</span> in fünf oder mehr Ländern (Stufe A). Ein Hinweis, keine Prognose.</p>
 </section>
 
 <section id="weekly-changes" class="block" aria-labelledby="week-h">

@@ -1,0 +1,93 @@
+{% import "_macros.html" as m %}
+
+{# The three fields of the report strip as a key; the same marks as in every row. #}
+{% macro strip_legend() %}
+<p class="small ms-title">Meldestreifen: ein Feld je Monat von {{ KAT.strip_from }} bis {{ KAT.strip_to }}</p>
+<ul class="legend ms-legend" aria-label="Legende Meldestreifen">
+ <li><span class="ms" aria-hidden="true"><i class="g"></i></span>gemeldet: mindestens eine Packung an mindestens einem Archivstand des Monats auf der BASG-Liste, gleich mit welchem Status</li>
+ <li><span class="ms" aria-hidden="true"><i class="n"></i></span>keine Meldung: an allen vollständigen Archivständen des Monats keine Packung auf der Liste</li>
+ <li><span class="ms" aria-hidden="true"><i class="x"></i></span>kein vollständiger Archivstand in diesem Monat</li>
+</ul>
+{% endmacro %}
+
+{# The reading aid stands visibly next to every finding table. #}
+{% macro reading_aid(root) %}
+<p class="notice befund-aid"><strong>Lesehilfe:</strong> Die Meldepflicht für Vertriebseinschränkungen gilt nur für verschreibungspflichtige Arzneimittel; für rezeptfreie ist die Meldung freiwillig. „Keine Meldung“ heißt nicht, dass ein Arzneimittel lieferbar ist: Diese Website zeigt nur, was dem BASG gemeldet wurde.</p>
+{% endmacro %}
+
+{# Source line of the register, used wherever register values are shown. #}
+{% macro register_source() -%}
+BASG-Arzneispezialitätenregister{% if KAT.reg_day %}, Stand <span class="num">{{ KAT.reg_day|de }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro how(root, sid) %}
+<details class="befund-how">
+ <summary>So entsteht der Meldestatus</summary>
+ <dl class="fields">
+  <div><dt>Status laut BASG-Liste</dt><dd>Die Packungen der Arzneispezialität auf der BASG-Liste vom <span class="num">{{ sid }}</span>, je Packung mit PZN, Status wörtlich und angekündigtem Termin der Wiederbelieferung. Die Zuordnung geschieht über die Zulassungsnummer. „keine Meldung“: Keine Packung steht heute auf der Liste.</dd></div>
+  <div><dt>„verfügbar“</dt><dd>„verfügbar“ steht so auf der BASG-Liste: Der Eintrag ist noch gelistet, der Zulassungsinhaber meldet die Packung wieder als verfügbar. Diese Website prüft die Verfügbarkeit nicht.</dd></div>
+  <div><dt>Bekannte Meldungen</dt><dd>Meldungen (Engpass-Episoden) aller Packungen dieser Arzneispezialität im Archiv der BASG-Liste, je Packung gezählt, nach ihrem Beginn. Seit {{ KAT.daily_start|de }} wird die Liste täglich archiviert; diese Zahl ist vollständig. Davor gibt es seit {{ KAT.archive_from }} nur <span class="num">{{ KAT.n_before_states }}</span> einzelne Archivstände, kurze Meldungen fehlen dort oft. Diese Zahl ist deshalb ein Mindestwert.</dd></div>
+  <div><dt>Meldestreifen</dt><dd>Ein Feld je Monat von {{ KAT.strip_from }} bis {{ KAT.strip_to }}. Nur <span class="num">{{ KAT.strip_complete }}</span> dieser 24 Monate haben einen vollständigen Archivstand; die übrigen sind schraffiert. Mit dem täglichen Archiv füllt sich der Streifen Monat für Monat.</dd></div>
+  <div><dt>Gleiche Zusammensetzung</dt><dd>Zugelassene Arzneispezialitäten mit gleichen Wirkstoffen, gleicher Stärke und gleicher Darreichungsform laut BASG-Register; davon heute nicht gemeldet heißt: keine Packung auf der BASG-Liste oder dort nur als „verfügbar“. Ist die Stärke im Register leer, wird sie aus der Bezeichnung gelesen, wenn diese genau eine Stärke nennt; sonst steht die Arzneispezialität unter „Stärke nicht angegeben“. Das ist keine Austauschempfehlung.</dd></div>
+  <div><dt>Einstellung gemeldet</dt><dd>Das Register-Feld „Einstellung des In-Verkehr-Bringens gemeldet“ (§ 21 Abs. 2 AMG) steht bei der Arzneispezialität, wenn es „Ja“ lautet.</dd></div>
+ </dl>
+ <p class="small">Es gibt keine Gesamtbewertung und keine Vorhersage je Arzneispezialität oder Wirkstoff. <a href="{{ root }}methodik/#befund">Mehr in der Methodik</a></p>
+</details>
+{% endmacro %}
+
+{% macro cols() %}<colgroup><col><col class="c-heute"><col class="c-n"><col class="c-davor"><col class="c-ms"></colgroup>{% endmacro %}
+
+{% macro head() %}<tr><th scope="col">Arzneispezialität <span class="th-sub">BASG-Register</span></th><th scope="col">Status laut BASG-Liste <span class="th-sub">heute</span></th><th scope="col" class="r">Meldungen <span class="th-sub">seit {{ KAT.daily_start|de }}</span></th><th scope="col">davor <span class="th-sub">seit {{ KAT.archive_from }}</span></th><th scope="col" class="ms-head">Meldestreifen <span class="th-sub ms-axis"><span>{{ KAT.strip_from }}</span><span>{{ KAT.strip_to }}</span></span></th></tr>{% endmacro %}
+
+{# Holder: the company name (text before the first comma); the full register entry with the address as title. #}
+{% macro holder(p) -%}
+{% if p.company %}<span title="{{ p.holder }}">{{ p.company }}</span>{% endif %}
+{%- endmacro %}
+
+{# Today's packages on the BASG list: PZN (link to the package page), status verbatim, announced date. #}
+{% macro today(r, root, absent="keine Meldung") -%}
+{% for t in r.today %}<span class="pk-today">{{ m.status(t.status) }} <a class="pzn" href="{{ root }}{{ t.path }}">PZN <span class="num">{{ t.pzn }}</span></a>{% if t.announced %} <span class="small">angekündigt: <span class="num">{{ t.announced }}</span></span>{% endif %}</span>{% else %}{{ m.status(none, absent) }}{% endfor %}
+{%- endmacro %}
+
+{# One finding row per register product; one folding group (<details>) with its own table per composition. Long pages
+   (katalog.FOLD_ROWS) start folded: the browser opens a group on find-in-page and on a link to a row, befund.js does
+   the same where the browser does not. #}
+{% macro section(s, root, sid) %}
+<section id="befund" class="block own" aria-labelledby="bef-h">
+ <h2 id="bef-h">Zugelassene Arzneispezialitäten: Meldestatus beim BASG {{ m.own() }}</h2>
+ {% if s.catalogue %}
+ <p class="small">Alle zugelassenen Humanarzneispezialitäten dieser Seite laut {{ register_source() }}, eine Zeile je Arzneispezialität, gruppiert nach gleicher Zusammensetzung. Bezeichnung, Zulassungsnummer und Inhaber wie im Register. „Status laut BASG-Liste“ ist der amtliche Status (Quelle: BASG, Stand <span class="num">{{ sid }}</span>); Meldungen und Meldestreifen sind eigene Auswertungen des Archivs der BASG-Liste.</p>
+ {{ reading_aid(root) }}
+ {{ strip_legend() }}
+ {{ how(root, sid) }}
+ {% if s.catalogue|length > 6 %}
+ <details class="grp-nav"><summary><span>Zusammensetzungen (<span class="num">{{ s.catalogue|length }}</span>)</span></summary>
+  <ul>{% for g in s.catalogue %}<li><a href="#{{ g.id }}">{{ g.key }}</a> <span class="num small">({{ g.rows|length }})</span></li>{% endfor %}</ul>
+ </details>
+ {% endif %}
+ {% if s.fold %}<p class="grp-tools" data-fold-tools hidden><button type="button" class="key">Alle Gruppen aufklappen</button></p>{% endif %}
+ <div class="table-wrap befund-wrap" tabindex="0" data-befund>
+ <table class="rows befund befund-cols" aria-hidden="true">{{ cols() }}<thead>{{ head() }}</thead></table>
+ {% for g in s.catalogue %}
+ {% set n = g.rows|length %}
+ <details class="grp"{% if not s.fold %} open{% endif %}>
+  <summary><span class="grp-k">{{ g.key }}</span> <span class="grp-n">{% if g.known %}Gleiche Zusammensetzung{% else %}Stärke nicht angegeben, Zusammensetzung offen{% endif %}: <span class="num">{{ n }}</span> Arzneispezialität{{ "en" if n != 1 }}, davon <span class="num">{{ g.unreported }}</span> heute nicht gemeldet{% if g.reported %} · <strong class="grp-listed">heute gemeldet: <span class="num">{{ g.reported }}</span></strong>{% endif %}</span></summary>
+  <table class="rows befund" id="{{ g.id }}">
+   <caption class="vh">{{ g.key }}</caption>
+   {{ cols() }}
+   <thead class="vh-head">{{ head() }}</thead>
+   <tbody>
+   {% for r in g.rows %}
+   <tr id="{{ r.anchor }}"><th scope="row"><span class="pk">{{ r.p.name }}</span><span class="pk-meta">Zulassungsnummer <span class="num">{{ r.p.zl }}</span>{% if r.p.company %} · {{ holder(r.p) }}{% endif %}{% if r.p.stop %} · <strong class="pk-stop">Einstellung des In-Verkehr-Bringens gemeldet</strong>{% endif %}{% if r.earlier %} · früher gemeldet: {% for t in r.earlier %}<a href="{{ root }}{{ t.path }}">PZN <span class="num">{{ t.pzn }}</span></a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</span></th><td data-l="Status laut BASG-Liste">{{ today(r, root) }}</td><td class="r num" data-l="Meldungen seit {{ KAT.daily_start|de }}">{{ r.n_daily }}</td><td data-l="davor seit {{ KAT.archive_from }}">{% if r.n_before %}mindestens <span class="num">{{ r.n_before }}</span> <span class="small">letzter Beginn {{ r.last_before }}</span>{% else %}keine bekannt{% endif %}</td><td class="ms-cell" data-l="Meldestreifen {{ KAT.strip_from }}–{{ KAT.strip_to }}">{{ r.strip }}</td></tr>
+   {% endfor %}
+   </tbody>
+  </table>
+ </details>
+ {% endfor %}
+ </div>
+ {% else %}
+ <p>Dieser Seite ist keine zugelassene Arzneispezialität des BASG-Registers zugeordnet.{% if s.elsewhere %} Den Meldestatus der Arzneispezialitäten mit diesem Wirkstoff zeigt {% for label, path in s.elsewhere %}{% if not loop.first %}, {% endif %}<a href="{{ root }}{{ path }}">{{ label }}</a>{% endfor %}.{% endif %}</p>
+ {% endif %}
+ {% if s.catalogue and s.elsewhere %}<p class="small">Weitere Arzneispezialitäten mit Packungen dieser Seite stehen nach ihrer Zusammensetzung bei {% for label, path in s.elsewhere %}{% if not loop.first %}, {% endif %}<a href="{{ root }}{{ path }}">{{ label }}</a>{% endfor %}.</p>{% endif %}
+</section>
+{% endmacro %}

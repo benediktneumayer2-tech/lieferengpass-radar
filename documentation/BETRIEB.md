@@ -192,6 +192,7 @@ Startet `http.server` nur auf `127.0.0.1` und dem angegebenen Port, z. B. `--por
 
 Alle Services: `Type=oneshot`, `WorkingDirectory=%h/lieferengpass-radar`, `Nice=10`. `Persistent=true` beim Tageslauf holt einen verpassten Lauf nach dem Hochfahren nach.
 
+
 **EKO:** Werktags liegen 06:15 und 18:15 außerhalb des RIS-Fensters (20–5 Uhr), deshalb gibt es den Abendlauf. Am Wochenende holen die beiden Tagesläufe EKO selbst, weil das RIS dann ganztägig erlaubt ist.
 
 Beobachtet in der Referenzinstanz am 10.11.2026 (`systemctl --user list-timers 'stockout*'`): alle drei Timer aktiv; letzter Tageslauf 10.11. 06:18:39, letzter Nachholabruf 09.11. 12:17:50, letzter EKO-Lauf 09.11. 21:44:44.
@@ -222,6 +223,7 @@ Als Erfolg zählt ein Live-Abruf, der die Formatprüfung bestanden hat. Seit 16.
 ## Zweite Kopie
 
 Die Kopie ist optional und standardmäßig aus. Ist `STOCKOUT_MIRROR` bzw. `--mirror-dir` gesetzt, kopiert `mirror.mirror` nach jedem Abruf und nach jedem Protokoll alle fehlenden oder geänderten Archivdateien dorthin, zuletzt das Manifest. Kopiert wird über eine `.tmp`-Datei mit `fsync`. Ist zusätzlich `STOCKOUT_MIRROR_MOUNT` gesetzt und dieser Pfad kein Einhängepunkt, bricht die Kopie mit „Laufwerk … ist nicht eingehängt“ ab; der Befehl endet dann mit `FEHLER Kopie` und Exit-Code 1, und der nächste Lauf holt alles Fehlende nach. Die Datenbank und die Website werden nicht kopiert, sie lassen sich neu bauen. `stockout status --verify` vergleicht die Prüfsummen von Archiv und Kopie.
+
 
 ## Nachholen und Wiederherstellung
 

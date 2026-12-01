@@ -21,8 +21,9 @@ from . import Quellen
 
 BEISPIEL_PZN = "0774523"  # Kreon 10.000 Einheiten, the example of the public README
 ABSTAENDE = (7, 14, 30)
-NAMEN = {"basg": "BASG", "asp": "ASP-Liste", "eudragmdp": "EudraGMDP", "sukl_dlp": "SÚKL-Arzneimitteldatenbank",
-         "erviss_ili": "ECDC ERVISS", "sari_region": "SARI nach Region", "sari_patient": "SARI nach Altersgruppe"}
+NAMEN = {"basg": "BASG", "mia_asp": "BASG-Arzneispezialitätenregister", "asp": "ASP-Liste", "eudragmdp": "EudraGMDP",
+         "sukl_dlp": "SÚKL-Arzneimitteldatenbank", "erviss_ili": "ECDC ERVISS", "sari_region": "SARI nach Region",
+         "sari_patient": "SARI nach Altersgruppe"}
 ORIGIN = {"wayback": "Internet Archive", "legacy_local": "Altdatei", "live": "Täglicher Abruf"}
 
 

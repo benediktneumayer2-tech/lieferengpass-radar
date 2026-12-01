@@ -48,7 +48,7 @@ def verknuepf_panel(q: Quellen) -> dict | None:
     n = len(q.fw["sources"])
     return {
         "text": f"Der Radar gleicht die österreichische Liste mit den Engpasslisten von {num(n)} anderen Behörden ab und "
-                "zeigt Wirkstoffe, die hier noch lieferbar, anderswo aber schon gemeldet sind. Ein Hinweis, keine Prognose.",
+                "zeigt Wirkstoffe, die hier nicht gemeldet, anderswo aber schon gemeldet sind. Ein Hinweis, keine Prognose.",
         "figure": figure,
     }
 

@@ -89,32 +89,39 @@ def f06_figure(fw: dict) -> dict | None:
     return {
         "id": "f06",
         "kind": "live",
-        "legend": "Welche Länder melden, was in Österreich noch lieferbar ist?",
+        "legend": "Welche Länder melden, was in Österreich nicht gemeldet ist?",
         "svg_wide": lage.f06(data, width=WIDE, uid="f06w"),
         "svg_narrow": lage.f06(data, width=NARROW, uid="f06n"),
         "caption": f"Die {num(n)} von {num(data['tier_a'])} Wirkstoffen der Stufe A mit den meisten meldenden Ländern, bei Gleichstand in der Reihenfolge der Liste; ein Punkt je Land. "
                    "Zuordnung über den ATC-Code. Kein Beleg für einen Engpass in Österreich.",
         "table": {"caption": "Wirkstoffe der Stufe A und meldende Länder", "head": ["Wirkstoff", "Länder", "Gemeldet in"],
                   "rows": [[r["label"], num(len(r["countries"])), ", ".join(r["names"])] for r in data["rows"]]},
-        "source": "Engpasslisten der auf dieser Website genannten Behörden; ASP-Liste",
+        "source": "Engpasslisten der auf dieser Website genannten Behörden; Auswahl laut Frühwarnliste",
     }
 
 
-def f35_data(conn: sqlite3.Connection) -> list[dict]:
-    """Running reports per public list, by the rule of `fruehwarnung.current_items` but also without an ATC code."""
+def f35_data(conn: sqlite3.Connection, in_at: set[str] | None = None) -> list[dict]:
+    """Running reports per public list, by the rule of `fruehwarnung.current_items` but also without an ATC code.
+    "at": substances (ATC5) approved in Austria; `in_at` = the ATC codes of the BASG register (the website passes it),
+    without it the links of the foreign reports to Austrian packages."""
     marks = ",".join("?" * len(SITE_HIDDEN_SOURCES))
-    rows = conn.execute(
-        "SELECT i.country, count(*), count(DISTINCT i.atc5), "
-        "count(DISTINCT CASE WHEN EXISTS (SELECT 1 FROM foreign_links l WHERE l.item_id = i.item_id) THEN i.atc5 END) "
-        f"FROM foreign_items i WHERE i.still_listed = 1 AND i.source NOT IN ({marks}) "
-        "AND coalesce(i.status, '') != 'einstellung' AND NOT (i.end_date IS NOT NULL AND i.end_date <= i.last_seen) "
-        "GROUP BY i.country", sorted(SITE_HIDDEN_SOURCES)).fetchall()
+    where = (f"FROM foreign_items i WHERE i.still_listed = 1 AND i.source NOT IN ({marks}) "
+             "AND coalesce(i.status, '') != 'einstellung' AND NOT (i.end_date IS NOT NULL AND i.end_date <= i.last_seen) ")
+    linked = "EXISTS (SELECT 1 FROM foreign_links l WHERE l.item_id = i.item_id)"
+    rows = conn.execute(f"SELECT i.country, count(*), count(DISTINCT i.atc5), count(DISTINCT CASE WHEN {linked} THEN i.atc5 END) "
+                        f"{where}GROUP BY i.country", sorted(SITE_HIDDEN_SOURCES)).fetchall()
     data = [{"code": r[0], "name": COUNTRY_NAMES.get(r[0], r[0]), "reports": r[1], "substances": r[2], "at": r[3]} for r in rows]
+    if in_at is not None:
+        atcs: dict[str, set[str]] = {}
+        for country, atc5 in conn.execute(f"SELECT DISTINCT i.country, i.atc5 {where}AND i.atc5 IS NOT NULL", sorted(SITE_HIDDEN_SOURCES)):
+            atcs.setdefault(country, set()).add(atc5)
+        for c in data:
+            c["at"] = len(atcs.get(c["code"], set()) & in_at)
     return sorted(data, key=lambda c: (-c["reports"], c["code"]))
 
 
-def f35_figure(conn: sqlite3.Connection) -> dict | None:
-    data = f35_data(conn)
+def f35_figure(conn: sqlite3.Connection, in_at: set[str] | None = None) -> dict | None:
+    data = f35_data(conn, in_at)
     if not data:
         return None
     return {
@@ -124,13 +131,13 @@ def f35_figure(conn: sqlite3.Connection) -> dict | None:
         "svg_wide": lage.f35(data, width=WIDE, uid="f35w"),
         "svg_narrow": lage.f35(data, width=NARROW, uid="f35n"),
         "caption": "Laufend heißt: noch in der Liste der Behörde, nicht dauerhaft eingestellt und ohne erreichtes Ende. "
-                   "„In AT“ zählt Wirkstoffe mit mindestens einer Packung in der österreichischen ASP-Liste; der Balken zeigt diese Zahl. "
+                   "„In AT“ zählt Wirkstoffe mit mindestens einer in Österreich zugelassenen Arzneispezialität laut BASG-Arzneispezialitätenregister; der Balken zeigt diese Zahl. "
                    "Die Listen der Behörden sind unterschiedlich aufgebaut, die Zahlen daher nicht direkt vergleichbar und keine Rangfolge der Versorgungslage.",
-        "table": {"caption": "Laufende Meldungen je Land", "head": ["Land", "Laufende Meldungen", "Wirkstoffe", "Davon mit Packung in AT"],
+        "table": {"caption": "Laufende Meldungen je Land", "head": ["Land", "Laufende Meldungen", "Wirkstoffe", "Davon in AT zugelassen"],
                   "rows": [[c["name"], num(c["reports"]), num(c["substances"]), num(c["at"])] for c in data]},
-        "source": "Engpasslisten der auf dieser Website genannten Behörden; ASP-Liste",
+        "source": "Engpasslisten der auf dieser Website genannten Behörden; BASG-Arzneispezialitätenregister",
     }
 
 
 def context(q: Quellen) -> dict:
-    return {"f05": f05_figure(q.fw), "f06": f06_figure(q.fw), "f35": f35_figure(q.conn)}
+    return {"f05": f05_figure(q.fw), "f06": f06_figure(q.fw), "f35": f35_figure(q.conn, q.fw.get("register_atc"))}

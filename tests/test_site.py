@@ -3,12 +3,14 @@ import json
 import posixpath
 import re
 import sqlite3
+import struct
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
 
 import pytest
+from markupsafe import escape
 
 from stockout_at.archive import Archive
 from stockout_at.site import generate, package_slug, substance_slug
@@ -18,7 +20,9 @@ ARCHIVE = DB.parents[1] / "archive"
 CONTRACT = {
     "": ["header", "search", "situation-summary", "weekly-changes", "footer-sources"],
     "packung/2426051/": ["header", "official-entry", "timeline", "own-analysis", "substance-link", "foreign-reports"],
-    "wirkstoff/zolpidem/": ["header", "reported-packages", "unreported-equivalents", "foreign-reports", "disclaimer"],
+    "wirkstoff/zolpidem/": ["header", "reported-packages", "befund", "unreported-equivalents", "foreign-reports", "disclaimer"],
+    "wirkstoffe/": ["header", "search", "l-A"],
+    "wirkstoffe/z/": ["header", "l-h"],
     "fruehwarnung/": ["header", "warning-summary", "register-summary", "warning-list", "other-holders", "warning-method"],
     "ueberfaellig/": ["header", "overdue-table"],
     "woche/": ["header", "new-reports", "ended-reports"],
@@ -92,6 +96,21 @@ def test_links_resolve_and_no_external_assets(site):
             assert target in files, (page, link)
 
 
+def test_icons_linked_and_built(site):
+    """Every page links the tab icon (SVG, PNG fallback) and the home-screen icon, relative to its depth."""
+    names = ["apple-touch-icon.png", "favicon-32.png", "favicon.svg"]
+    sizes = {n: struct.unpack(">II", (site / "assets" / n).read_bytes()[16:24]) for n in names[:2]}
+    assert sizes == {"apple-touch-icon.png": (180, 180), "favicon-32.png": (32, 32)}
+    assert "href" not in (site / "assets" / "favicon.svg").read_text(encoding="utf-8")  # self-contained
+    for page in site.rglob("*.html"):
+        rel_dir = page.parent.relative_to(site).as_posix()
+        head = page.read_text(encoding="utf-8").split("</head>", 1)[0]
+        links = re.findall(r'<link rel="(?:icon|apple-touch-icon)" href="([^"]+)"', head)
+        assert sorted(posixpath.basename(link) for link in links) == names, page
+        for link in links:
+            assert (site / posixpath.normpath(posixpath.join(rel_dir, link))).is_file(), (page, link)
+
+
 def test_no_phone_numbers(site):
     conn = sqlite3.connect(DB)
     tels = {r[0].strip() for r in conn.execute("SELECT DISTINCT Zulassungsinhaber_Tel FROM snapshot_packages")}
@@ -112,8 +131,119 @@ def test_overdue_rows_and_search_index(site):
     conn.close()
     assert expected > 0 and table.split("<tbody>")[1].count("<tr>") == expected
     index = json.loads((site / "search-index.json").read_text(encoding="utf-8"))
-    assert any(p[0] == "2426051" and p[3] == "packung/2426051/" for p in index["p"])
+    zolpidem = [p for p in index["p"] if p[0] == "1-24238"][0]  # Zolpidem ratiopharm 10 mg, PZN 2426051 on the BASG list
+    assert 2426051 in [k[0] for k in zolpidem[6]] and (site / "packung" / "2426051" / "index.html").exists()
     assert ["ZOLPIDEM", "wirkstoff/zolpidem/"] == [s[:2] for s in index["s"] if s[0] == "ZOLPIDEM"][0]
+
+
+def _register():
+    from stockout_at.seiten.katalog import load_register
+    products, _ = load_register(Archive(ARCHIVE))
+    if not products:
+        pytest.skip("kein BASG-Arzneispezialitätenregister (mia_asp) im Archiv")
+    return products
+
+
+def test_every_register_product_is_found_and_shown(site):
+    """Each human product of the BASG register (without the pharmacies' own) is in the search index, and its hit leads
+    to its row on a substance page with its approval number; every archived BASG package stays findable by its PZN."""
+    from stockout_at.seiten.katalog import anchor
+    products = _register()
+    assert len(products) > 15000
+    index = json.loads((site / "search-index.json").read_text(encoding="utf-8"))
+    by_zl = {e[0]: e for e in index["p"]}
+    assert {p["zl"] for p in products} == set(by_zl)
+    assert not [h for h in index["h"] if "apotheke" in h.lower()]  # no products of pharmacies (never named on the site)
+    pages: dict[str, str] = {}
+    for p in products:
+        e = by_zl[p["zl"]]
+        path, row = index["s"][e[2]][1], e[7] if len(e) > 7 else anchor(p["zl"])
+        if path not in pages:
+            pages[path] = (site / path / "index.html").read_text(encoding="utf-8")
+        html = pages[path]
+        assert f'<tr id="{row}">' in html, (p["zl"], path)
+        tr = html.split(f'<tr id="{row}">', 1)[1].split("</tr>", 1)[0]
+        assert f'Zulassungsnummer <span class="num">{escape(p["zl"])}</span>' in tr, (p["zl"], path)
+    conn = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    archived = {r[0].zfill(7) for r in conn.execute("SELECT pzn FROM packages WHERE pzn IS NOT NULL AND pzn != ''")}
+    conn.close()
+    found = {str(k[0]).zfill(7) for k in index["k"] if k[0]} | {str(x[0]).zfill(7) for e in index["p"] if len(e) > 6 for x in e[6] if x[0]}
+    assert archived == found
+
+
+def test_no_asp_values_on_the_site(site):
+    """Owner's decision of 01.12.2026: the site shows BASG data only. No PZN outside the BASG shortage data, no ASP field
+    "lieferbar" or ASP counts, no ASP short names (names of the ASP list that are neither a register nor a BASG-list name)."""
+    conn = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    basg_pzn = {r[0].zfill(7) for r in conn.execute("SELECT pzn FROM packages WHERE pzn IS NOT NULL AND pzn != ''")}
+    asp_names = {r[0].strip() for r in conn.execute("SELECT DISTINCT name FROM asp_packages WHERE name IS NOT NULL AND name != ''")}
+    basg_names = {r[0].strip() for r in conn.execute("SELECT DISTINCT name FROM packages WHERE name IS NOT NULL")}
+    conn.close()
+    asp_only = asp_names - basg_names - {p["name"].strip() for p in _register()}
+    assert len(asp_only) > 10000  # e.g. "ZOLPIDEM RTP FTBL 10MG"
+    index = json.loads((site / "search-index.json").read_text(encoding="utf-8"))
+    pzns = {str(k[0]).zfill(7) for k in index["k"] if k[0]} | {str(x[0]).zfill(7) for e in index["p"] if len(e) > 6 for x in e[6] if x[0]}
+    assert pzns and pzns <= basg_pzn
+    assert not ({e[1] for e in index["p"]} | {k[1] for k in index["k"]}) & asp_only
+    forbidden = re.compile(r"lieferbar \(ASP\)|Lieferbar in AT|ASP-Feld|lieferbar: ja|\(ASP-Liste\)|zugelassen \(ASP\)|Packungen laut ASP"
+                           r"|<span class=\"num\">[^<]*</span>[^<]{0,80}laut ASP")
+    pzn_marks = re.compile(r'PZN <span class="num">(\d+)</span>|packung/(\d{7})/|id="p(\d{7})"')
+    text = re.compile(r">([^<>]+)<")
+    for page in site.rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        bad = forbidden.search(html)
+        assert not bad, (page, bad.group(0))
+        found = {a or b or c for a, b, c in pzn_marks.findall(html)}
+        assert found <= basg_pzn, (page, sorted(found - basg_pzn)[:3])
+        if not page.parent.parent.name == "packung":  # package pages are unchanged and show the BASG entry only
+            shown = {t.strip() for t in text.findall(html)} & asp_only
+            assert not shown, (page, sorted(shown)[:3])
+
+
+def test_existing_substance_pages_keep_their_urls(site):
+    from stockout_at import metrics
+    from stockout_at.site import Data, _substances
+    conn = metrics.connect(DB)
+    subs = _substances(Data(conn, date(2026, 10, 17)))
+    conn.close()
+    for s in subs.values():
+        html = (site / s["path"] / "index.html").read_text(encoding="utf-8")
+        assert 'id="reported-packages"' in html and "noindex" not in html, s["path"]
+
+
+def test_finding_rows_are_facts_only(site):
+    """New substance pages: not for search engines, reading aid shown, no tier words, probabilities or foreign hints."""
+    new = [p for p in sorted((site / "wirkstoff").glob("*/index.html")) if 'name="robots" content="noindex"' in p.read_text(encoding="utf-8")]
+    assert len(new) > 1000
+    forbidden = re.compile(r"Stufe|Risiko|Ampel|Wahrscheinlichkeit|Ausland|hohes|mittleres|niedriges")
+    for page in new[:400] + [site / "wirkstoff" / "zolpidem" / "index.html"]:
+        html = page.read_text(encoding="utf-8")
+        assert "Meldepflicht für Vertriebseinschränkungen gilt nur für verschreibungspflichtige" in html, page
+        assert "keine Austauschempfehlung" in html, page
+        befund = html.split('id="befund"')[1].split("</section>")[0]
+        assert not forbidden.search(befund), (page, forbidden.search(befund).group(0))
+    rows = re.findall(r'<tr id="z-[^"]+">', (site / "wirkstoff" / "zolpidem" / "index.html").read_text(encoding="utf-8"))
+    assert rows
+
+
+def test_long_pages_fold_their_groups(site):
+    """More than 30 products in two or more groups: groups start folded, headers stay, befund.js opens link targets.
+    The same rule folds the products of the same composition as today's reported packages."""
+    from stockout_at.seiten.katalog import FOLD_ROWS
+    for page in sorted((site / "wirkstoff").glob("*/index.html")):
+        html = page.read_text(encoding="utf-8")
+        n_rows, n_groups = len(re.findall(r'<tr id="z-[^"]+">', html)), len(re.findall(r'<details class="grp"(?: open)?>', html))
+        eq = html.split('id="unreported-equivalents"', 1)[1].split("</section>", 1)[0] if 'id="unreported-equivalents"' in html else ""
+        n_eq, eq_folded = len(re.findall(r'<details class="grp eq-grp"(?: open)?>', eq)), eq.count('<details class="grp eq-grp">')
+        assert eq_folded in (0, n_eq) and bool(eq_folded) == (eq.count('<tr><th scope="row">') > FOLD_ROWS and n_eq >= 2), page
+        if not n_groups:
+            continue
+        folded = html.count('<details class="grp">')
+        assert folded in (0, n_groups), page
+        assert bool(folded) == (n_rows > FOLD_ROWS and n_groups >= 2), page
+        assert 'assets/befund.js' in html and n_groups == html.count('<summary><span class="grp-k">'), page
+        if folded:
+            assert "data-fold-tools hidden" in html, page
 
 
 def test_early_warning_hides_bfarm_and_lists_only_unreported(site):
@@ -145,8 +275,12 @@ def test_public_rules(site):
     """Website shows only cleared sources under the display name, with the audience notice and disclaimers."""
     for page in site.rglob("*.html"):
         html = page.read_text(encoding="utf-8")
-        assert "Stockout Forecaster" not in html and "Fimea" not in html and "Finnland" not in html, page
+        shown = re.sub(r' title="[^"]*"', "", html)  # the holder's full register entry (with its address) is a title
+        assert "Stockout Forecaster" not in html and "Fimea" not in html and "Finnland" not in shown, page
         assert 'id="audience"' in html and "kein Angebot des BASG" in html, page
+        footer = html.split('id="footer-sources"', 1)[1]
+        assert 'href="https://medikamente.basg.gv.at/"' in footer and "online-service/nutzungsbedingungen" in footer, page
+        assert "termgit" not in footer, page
     index = (site / "index.html").read_text(encoding="utf-8")
     assert "<title>" in index and "Lieferengpass-Radar</title>" in index
     early = (site / "fruehwarnung" / "index.html").read_text(encoding="utf-8")
@@ -154,5 +288,6 @@ def test_public_rules(site):
     method = (site / "methodik" / "index.html").read_text(encoding="utf-8")
     assert "Verlautbarungsregister" not in method
     listed = set(re.findall(r'<th scope="row">([^<]+)</th><td class="num">', method))
-    assert "BASG" in listed and not listed & {"BfArM (nur privat archiviert)", "bfarm", "fimea", "fimea_reg", "edqm",
-                                              "mia_asp", "mia_abst", "mia_verl", "mia_ve"}
+    assert {"BASG", "BASG-Arzneispezialitätenregister"} <= listed and not listed & {
+        "BfArM (nur privat archiviert)", "bfarm", "fimea", "fimea_reg", "edqm", "mia_asp", "mia_abst", "mia_verl", "mia_ve"}
+    assert "medikamente.basg.gv.at/api" not in method

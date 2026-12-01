@@ -34,7 +34,8 @@ HIDDEN_SOURCES = frozenset({"bfarm"})  # foreign sources not shown (BfArM: only 
 SITE_HIDDEN_SOURCES = HIDDEN_SOURCES | {"fimea"}  # Fimea: until Fimea confirms the use
 SITE_HOLDER_CHANGES = False  # register hint from the BASG announcements (MIA, mia_verl): until the BASG permits the use
 # Sources the public version leaves out (DATENQUELLEN.md § 4) stay off the fetch table on the method page as well.
-SITE_UNLISTED_SOURCES = SITE_HIDDEN_SOURCES | {"fimea_reg", "edqm", "mia_asp", "mia_abst", "mia_verl", "mia_ve"}
+# The BASG register of medicinal products (mia_asp) is shown: the catalogue of all approved products comes from it.
+SITE_UNLISTED_SOURCES = SITE_HIDDEN_SOURCES | {"fimea_reg", "edqm", "mia_abst", "mia_verl", "mia_ve"}
 FIELD_LABELS = {
     "PZN": "PZN",
     "Zulassungsnummer": "Zulassungsnummer",
@@ -280,15 +281,10 @@ def _substances(data: Data) -> dict[str, dict]:
         if p["substance"]:
             s = subs.setdefault(p["substance"], {"label": p["substance"], "path": p["sub_path"], "packages": []})
             s["packages"].append(p)
-    equiv = {s["substance"]: s for s in data.m["substances"]}
-    for label, s in subs.items():
+    for s in subs.values():
         s["packages"].sort(key=lambda p: (p["current_status"] is None, _status_rank(p["current_status"]), -(int(p["last_seen"].replace("-", ""))), p["label"]))
         s["current"] = sum(1 for p in s["packages"] if p["current_status"] is not None)
         s["active"] = sum(1 for p in s["packages"] if p["current_status"] in metrics.RESTRICTED)
-        s["groups"] = equiv.get(label, {}).get("equivalence_groups", [])
-        for g in s["groups"]:
-            for u in g["unreported"]:
-                u["p"] = data.by_pzn.get(u["pzn"])
     seen: dict[str, str] = {}
     for label in sorted(subs):  # disambiguate slug collisions deterministically
         path = subs[label]["path"]
@@ -328,7 +324,7 @@ def _nav_state(rel: str) -> dict:
     """Rail state of a page: its group, the entry to mark, and whether the page is that entry itself."""
     if rel.startswith("packung/"):
         return {"nav_group": "Radar", "nav_current": None, "nav_exact": False}
-    if rel.startswith("wirkstoff/"):
+    if rel.startswith(("wirkstoff/", "wirkstoffe/")):
         return {"nav_group": "Radar", "nav_current": "wirkstoffe/", "nav_exact": False}
     path = f"{rel}/" if rel else ""
     if any(p == path for _, p in PROJECT_PAGES):
@@ -347,6 +343,7 @@ def _write_stylesheet(assets: Path) -> str:
 def generate(db_path: Path, out_dir: Path, ref: date | None = None, archive: Archive | None = None, now: datetime | None = None) -> dict:
     """Generate the complete site into `out_dir` (atomic swap). Return page counts."""
     from . import live, seiten, showcase  # imported here on purpose: chart code must never be able to break `from .site import HIDDEN_SOURCES`
+    from .seiten import katalog
 
     now = now or datetime.now(timezone.utc)
     conn = metrics.connect(Path(db_path))
@@ -357,6 +354,8 @@ def generate(db_path: Path, out_dir: Path, ref: date | None = None, archive: Arc
                                 Path(db_path).parent / "json" / "rueckblick.json", data.ref)
         fw["register"]["holder_data"] = SITE_HOLDER_CHANGES
         links = _links(conn, set(data.by_pzn))
+        kat, register = katalog.build(conn, data, subs, archive)  # after `_substance_paths`: the early-warning list keeps its links
+        katalog.early_warning(conn, fw, register)  # register values for display; selection and tiers unchanged
         results = showcase.load_results()
         try:  # display only: if this figure fails, the page shows a neutral note and the site still builds
             f22 = showcase.f22_context(live.build(conn, archive.root if archive is not None else None, results), results)
@@ -379,6 +378,7 @@ def generate(db_path: Path, out_dir: Path, ref: date | None = None, archive: Arc
     env.filters["de"] = lambda v: de(v if isinstance(v, date) else d(v))
     env.filters["sclass"] = status_class
     env.filters["pct"] = lambda v: f"{v * 100:.1f} %".replace(".", ",") if v is not None else "–"
+    env.filters["n"] = lambda v: f"{v:,}".replace(",", ".")
     env.globals.update(
         SITE_TITLE=SITE_TITLE,
         sid=data.sid,
@@ -398,6 +398,7 @@ def generate(db_path: Path, out_dir: Path, ref: date | None = None, archive: Arc
         fw_counts=fw["counts"],
         NAV=NAV,
         PROJECT_PAGES=PROJECT_PAGES,
+        KAT=kat,
     )
     env.globals["REFERENZ_SATZ"] = results["referenzinstanz_satz"]
 
@@ -434,9 +435,12 @@ def generate(db_path: Path, out_dir: Path, ref: date | None = None, archive: Arc
         for s in subs.values():
             write(s["path"].rstrip("/"), "substance.html", "wirkstoff", s=s)
         letters: dict[str, list] = defaultdict(list)
-        for label in sorted(subs, key=substance_slug):
+        for label in sorted(subs, key=lambda label: (substance_slug(label), label)):
             letters[_letter(label)].append(subs[label])
-        write("wirkstoffe", "substances.html", "liste", letters=sorted(letters.items()))
+        letters = sorted(letters.items())
+        write("wirkstoffe", "substances.html", "liste", letters=letters)
+        for letter, items in letters:
+            write(katalog.LETTER_PATH(letter).rstrip("/"), "substances_letter.html", "liste", letters=letters, letter=letter, items=items)
         write("ueberfaellig", "overdue.html", "liste", overdue=overdue, **pages["radar"])
         write("fruehwarnung", "fruehwarnung.html", "liste", fw=fw, **pages["fruehwarnung"])
         write("woche", "week.html", "liste", week=week)
@@ -448,10 +452,7 @@ def generate(db_path: Path, out_dir: Path, ref: date | None = None, archive: Arc
         write("datenschutz", "datenschutz.html", "text")
         for name in ("idee", "modell", "befunde", "ueber"):
             write(f"projekt/{name}", f"{name}.html", "text", **pages[name])
-        index = {
-            "p": [[p["pzn"] or "", p["label"], p["substance"] or "", p["path"], p["current_status"] or ""] for p in data.packages.values()],
-            "s": [[s["label"], s["path"], len(s["packages"])] for s in subs.values()],
-        }
+        index = katalog.search_index(data, subs, register)
         (tmp / "search-index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         tmp.chmod(0o755)
         old = None

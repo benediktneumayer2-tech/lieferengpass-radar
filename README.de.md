@@ -152,6 +152,8 @@ Das sind Entscheidungen im Aufbau, keine Validierung: Das Radar ist kein validie
 
 Die eingefrorenen Modelle und der Prüfplan sind unverändert (gleiche Hashes). Geändert hat sich, wie Daten archiviert und gelesen werden; dazu kommen eine Zusatzprüfung und eine vorab festgelegte Folgeauswertung und die öffentliche Website.
 
+- **01.12.2026 – Website nur mit BASG-Daten; alle zugelassenen Arzneimittel auffindbar.** Jede zugelassene Humanarzneispezialität aus dem BASG-Arzneispezialitätenregister („Medikamente Info Austria“) hat eine Zeile mit ihrem Status auf der BASG-Liste, den bisherigen Meldungen und einem Streifen über 24 Monate. Wo nichts gemeldet ist, steht „keine Meldung“, ohne Aussage über die Verfügbarkeit. Aus der ELGA-ASP-Liste abgeleitete Packungsangaben (Kurzbezeichnungen, Packungsgrößen, „lieferbar“, PZN, die das BASG nicht veröffentlicht) zeigt die Website nicht mehr. Die ASP-Liste bleibt interne Eingabe der unveränderten Modelle und der Frühwarnliste. Den Registerexport ruft nur die Referenzinstanz ab; ohne ihn entfällt der Katalog.
+- **29.11.2026 – Favicon.** Ein kleines Radarsymbol im Browser-Tab.
 - **24.11.2026 – zwei Grafiken der Website verständlicher.** Die Grafik zu angekündigten Lieferterminen zeigt nun Balken nach Größe jeder Änderung, getrennt nach Änderungen vor und erst nach Ablauf des alten Termins. Das Kalibrierungsfeld der Startseite beschriftet die ideale Diagonale und das Rückblick-Band direkt. Daten, Klassen und die festgeschriebenen Darstellungsregeln sind unverändert.
 - **23.11.2026 – Website online und neu gestaltet.** Die Referenzinstanz läuft unter [lieferengpass-radar.at](https://lieferengpass-radar.at). Ihre Startseite vergleicht täglich Vorhersagen mit neuen BASG-Meldungen, in sechs Wahrscheinlichkeitsklassen, ohne Wert für einen einzelnen Wirkstoff und ohne Urteil vor dem 30.04.2027. Neue Projektseiten erklären Idee, Modell, bekannte Schwächen und alle geprüften Ideen, auch die negativen. Der Dokumentationssatz „Keine Vorhersage wird auf der Website gezeigt“ lautet nun „Keine Vorhersage für einzelne Wirkstoffe“, mit [datiertem Hinweis](documentation/MODELL_UND_BEWERTUNG.md).
 - **20.11.2026 – Signaltempo: kein messbarer Gewinn, Folgeprüfung festgelegt.** Eine Rückschau prüfte, ob das Tempo, mit dem sich Engpassmeldungen über Länder ausbreiten, die Prognose verbessert. Urteil „unklar“: kein Gewinn nachgewiesen, ein großer unwahrscheinlich; nichts davon ging in ein Modell. Länder, die erst seit Oktober 2026 täglich archiviert werden, werden nach einer am 17.11.2026 festgelegten Regel vorwärts geprüft: [analysis/modellsuche/tempo_folge](analysis/modellsuche/tempo_folge/FOLGEPRUEFUNG.md).
@@ -164,7 +166,7 @@ Die eingefrorenen Modelle und der Prüfplan sind unverändert (gleiche Hashes). 
 
 ## Stand und Grenzen
 
-| Teil | Stand am 24.11.2026 |
+| Teil | Stand am 01.12.2026 |
 |---|---|
 | Tagesarchiv | läuft in der Referenzinstanz seit 17.10.2026; seither kein BASG-Tag fehlend; seit 16.11.2026 auch Rohkopien weiterer Quellen |
 | Episoden | Vorgeschichte ab 10.04.2021 aus 28 Einzelaufnahmen, davon 10 abgeschnitten |

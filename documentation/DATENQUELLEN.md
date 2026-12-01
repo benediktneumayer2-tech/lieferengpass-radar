@@ -1,6 +1,6 @@
 # Datenquellen
 
-**Stand:** 11.11.2026, beobachtete Quellen 16.11.2026 · öffentliche Fassung 0.1 · Definition der Quellen: `src/stockout_at/archive.py` `SOURCES`, dazu `eko.py` und `registers.py`
+**Stand:** 11.11.2026, beobachtete Quellen 16.11.2026, Website-Nutzung von `asp` und `mia_asp` 01.12.2026 · öffentliche Fassung 0.1 · Definition der Quellen: `src/stockout_at/archive.py` `SOURCES`, dazu `eko.py` und `registers.py`
 
 Das Projekt nutzt ausschließlich öffentlich abrufbare Daten. Es verarbeitet keine Apotheken-, Großhandels- oder Patientendaten. Dieses Dokument beschreibt jede Quelle, die die öffentliche Fassung abruft: was abgerufen wird, wie oft, in welchem Format, welches Modul sie liest und welche Nutzungshinweise im Code stehen. Was die Referenzinstanz zusätzlich nutzt, steht in [Abschnitt 4](#4-unterschiede-zur-referenzinstanz). Wie die Meldungen danach verknüpft und ausgewertet werden, steht in [MODELL_UND_BEWERTUNG.md](MODELL_UND_BEWERTUNG.md); die Zeitsteuerung in [BETRIEB.md](BETRIEB.md#zeitsteuerung-systemd).
 
@@ -37,7 +37,7 @@ Das Projekt nutzt ausschließlich öffentlich abrufbare Daten. Es verarbeitet ke
 
 | Quelle | Herausgeber | Inhalt | Format | Rhythmus | seit | gelesen von | Verwendung | Nutzungshinweis laut Code |
 |---|---|---|---|---|---|---|---|---|
-| `asp` | ELGA, FHIR-Terminologieserver | ASP-Liste: alle Humanarzneimittel-Packungen in AT mit „lieferbar“ | JSON (FHIR CodeSystem); Historie bis 06/2026 als SVS-XML aus TermGit | 1×/Tag; neue Fassung etwa monatlich | 19.10.2026 (82 ältere Fassungen importiert) | `asp.parse`, `build.load_asp`, `rueckblick.AspHistory` | Nenner, Gleichwertigkeit, Universum der Modelle, Marktaustritte (T8) | keine Angabe im Code; Website verlinkt die TermGit-Seite |
+| `asp` | ELGA, FHIR-Terminologieserver | ASP-Liste: alle Humanarzneimittel-Packungen in AT mit „lieferbar“ | JSON (FHIR CodeSystem); Historie bis 06/2026 als SVS-XML aus TermGit | 1×/Tag; neue Fassung etwa monatlich | 19.10.2026 (82 ältere Fassungen importiert) | `asp.parse`, `build.load_asp`, `rueckblick.AspHistory` | Universum der Modelle, Auswahl der Frühwarnliste und der Registerhinweise, Marktaustritte (T8); **seit 01.12.2026 nur intern, auf der Website wird nichts daraus gezeigt** | keine Angabe im Code; Methodikseite nennt sie als interne Eingabe |
 | `eudragmdp` | EMA, EudraGMDP | GMP-Nichtkonformitätsberichte | XLS | 1×/Tag | 19.10.2026 | `gmp.parse_ncr` | Schattenmerkmale, Test T7 | keine Angabe im Code |
 | `sukl_dlp` | SÚKL, CZ | Arzneimitteldatenbank DLP (monatliches ZIP) | ZIP | 1×/Tag | 19.10.2026 | `registers.parse_sukl_dlp` | füllt Inhaber und ATC der tschechischen Meldungen | offene Daten (Docstring); robots.txt verlangt 10 s Abstand, wird eingehalten |
 | `cima_reg` | AEMPS, ES | CIMA `medicamento?cn=` je nationalem Code einer Meldung | JSONL | nach jedem planmäßigen Lauf und bei `fetch --source cima`, nur neue Codes, höchstens 1.500 je Lauf, 1 Anfrage/s | 19.10.2026 | `registers.parse_cima_reg` (alle Dateien zusammen) | füllt ATC 5, Inhaber, Wirkstoffe der spanischen Meldungen | wie `cima` |
@@ -174,7 +174,8 @@ Die öffentliche Fassung lässt sie weg, bis die Nutzung mit den Betreibern gekl
 |---|---|---|
 | `fimea`, `fimea_reg` | Finnland zählt als Land: in den Ländermerkmalen der Modelle (`laender_*`, `inhaber_*`, `ausland_neu_28`), in den Stufen der Frühwarnliste und damit in `stufen_v0` und `mittel_v0`. Das Register liefert ATC, Produkt und Inhaber der finnischen Meldungen. | Finnland fehlt in Frühwarnliste und Ländermerkmalen. Im Merkmalsprotokoll der Referenzinstanz vom 11.11.2026 hatten 177 von 1.482 Wirkstoffen ohne aktive Meldung Finnland unter den meldenden Ländern; ohne Finnland hätten 108 eine andere Stufe gehabt, 27 davon B statt A. |
 | `mia_verl` | Merkmal `inhaberwechsel_56` (Änderung beim Zulassungsinhaber in den letzten 56 Tagen) und der Registerhinweis „Änderung beim Zulassungsinhaber“ auf der Website | Merkmal immer 0; den Hinweis zeigt die Website nicht (`site.SITE_HOLDER_CHANGES`, auch in der Referenzinstanz ausgeblendet, bis das BASG die Nutzung erlaubt) |
-| `mia_asp`, `edqm` | nur Schattenspalten im Merkmalsprotokoll (§ 21 AMG, CEP) | keine Wirkung auf Modelle, Vorhersagen oder Website |
+| `mia_asp` | Schattenspalte § 21 AMG im Merkmalsprotokoll; seit 01.12.2026 auf der Website: Katalog aller zugelassenen Arzneispezialitäten mit Meldestatus beim BASG, Vergleichsgruppen auf den Wirkstoffseiten, Zahl der zugelassenen Arzneispezialitäten auf der Frühwarnliste | ohne Registerexport entfallen Katalog und Vergleichsgruppen, die Frühwarnliste zeigt keine Zulassungszahlen; keine Wirkung auf Modelle oder Vorhersagen |
+| `edqm` | nur Schattenspalten im Merkmalsprotokoll (CEP) | keine Wirkung auf Modelle, Vorhersagen oder Website |
 | `mia_abst`, `mia_ve` | nur archiviert | keine |
 | beobachtete Quellen der Referenzinstanz | nur roh archiviert | keine |
 

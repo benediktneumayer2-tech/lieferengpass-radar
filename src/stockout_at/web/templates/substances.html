@@ -1,18 +1,15 @@
 {% extends "base.html" %}
+{% import "_macros.html" as m %}
 {% block title %}Wirkstoffe A–Z{% endblock %}
 {% block main %}
 <div class="radar r-az">
 <h1 class="page-title">Wirkstoffe A–Z</h1>
-<p class="lead">Alle Wirkstoffe mit mindestens einer Packung im Archiv der BASG-Liste. In Klammern: Packungen gesamt / davon aktuell aktiv eingeschränkt. Die Suche auf der <a href="{{ root }}">Startseite</a> findet auch Handelsnamen und PZN.</p>
-<nav aria-label="Buchstaben" class="letters"><ul>{% for letter, items in letters %}<li><a href="#l-{{ 'x' if letter == '#' else letter }}">{{ letter }}</a></li>{% endfor %}</ul></nav>
-{% for letter, items in letters %}
-<section class="block letter-block" aria-labelledby="l-{{ 'x' if letter == '#' else letter }}">
- <h2 id="l-{{ 'x' if letter == '#' else letter }}">{{ letter }}</h2>
- <ul class="sub-list">
- {% for s in items %}<li><a href="{{ root }}{{ s.path }}">{{ s.label }}</a> <span class="small num">({{ s.packages|length }} / {{ s.active }})</span></li>
- {% endfor %}
- </ul>
+<p class="lead">Alle Wirkstoffe der zugelassenen Arzneispezialitäten laut BASG-Arzneispezialitätenregister und alle Wirkstoffe mit mindestens einer Packung im Archiv der BASG-Liste, nach Anfangsbuchstaben. Jede Wirkstoffseite zeigt je Arzneispezialität den Meldestatus beim BASG.</p>
+<section id="search" class="block az-search" aria-label="Arzneimittel suchen">
+ {{ m.search_form(root, "Arzneimittel suchen (Name, Wirkstoff, Zulassungsnummer oder PZN)") }}
 </section>
-{% endfor %}
+<nav aria-label="Buchstaben" class="letters az-index"><ul>{% for letter, items in letters %}<li id="l-{{ 'x' if letter == '#' else letter }}"><a href="{{ root }}{{ items[0].letter_path }}"><span class="az-l">{{ "0–9" if letter == "#" else letter }}</span> <span class="az-n num">{{ items|length }}</span></a></li>{% endfor %}</ul></nav>
+<p class="small">Zahl neben dem Buchstaben: Wirkstoffe mit diesem Anfangsbuchstaben.</p>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ root }}assets/search.js" defer></script>{% endblock %}

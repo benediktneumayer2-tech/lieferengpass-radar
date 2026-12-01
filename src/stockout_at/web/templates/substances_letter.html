@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Wirkstoffe {{ "0–9" if letter == "#" else letter }}{% endblock %}
+{% block main %}
+<div class="radar r-az">
+<p class="crumb"><a href="{{ root }}wirkstoffe/">Wirkstoffe A–Z</a></p>
+<h1 class="page-title">Wirkstoffe: {{ "0–9" if letter == "#" else letter }}</h1>
+<nav aria-label="Buchstaben" class="letters"><ul>{% for l, its in letters %}<li><a href="{{ root }}{{ its[0].letter_path }}"{% if l == letter %} aria-current="page" class="cur"{% endif %}>{{ "0–9" if l == "#" else l }}</a></li>{% endfor %}</ul></nav>
+<section class="block letter-block" aria-labelledby="l-h">
+ <h2 id="l-h">{{ "0–9" if letter == "#" else letter }}</h2>
+ <div>
+ <p class="small az-key">In Klammern: zugelassene Arzneispezialitäten laut BASG-Arzneispezialitätenregister / heute aktiv eingeschränkte Packungen laut BASG-Liste.</p>
+ <ul class="sub-list">
+ {% for s in items %}<li><a href="{{ root }}{{ s.path }}">{{ s.label }}</a> <span class="small num">({{ s.n_products }} / {{ s.active }})</span></li>
+ {% endfor %}
+ </ul>
+ </div>
+</section>
+</div>
+{% endblock %}

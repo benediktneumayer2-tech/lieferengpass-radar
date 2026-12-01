@@ -7,9 +7,8 @@
 .start-search .search-row { margin-top: 0; }
 .start-search .search-row input { background: var(--surface-2); }
 .start-search .hint { margin: 4px 0 0; font-size: .8125rem; }
-@media (min-width: 900px) {
-  .start-head { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); align-items: end; }
-}
+/* the search sits under the title at every width; its hit list may use the full width */
+.start-search form, .start-search .search-count { max-width: 44rem; }
 @media (min-width: 600px) {
   #situation-summary .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

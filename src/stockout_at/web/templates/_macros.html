@@ -1,6 +1,6 @@
-{% macro status(s) -%}
+{% macro status(s, absent="keine Meldung mehr") -%}
 {%- if s -%}<span class="status {{ s|sclass }}"><span class="sw" aria-hidden="true"></span>{{ s }}</span>
-{%- else -%}<span class="status s-none">nicht mehr gelistet</span>{%- endif -%}
+{%- else -%}<span class="status s-none">{{ absent }}</span>{%- endif -%}
 {%- endmacro %}
 
 {% macro own() -%}<span class="own-label">Eigene Auswertung</span>{%- endmacro %}
@@ -85,3 +85,17 @@
  {% endif %}
 </figure>
 {% endmacro %}
+
+{# Search over all products of the BASG register and the BASG archive (assets/search.js). Without JavaScript the form opens the A-Z list. #}
+{% macro search_form(root, label) -%}
+<form action="{{ root }}wirkstoffe/" method="get" role="search" data-search data-root="{{ root }}">
+ <label class="search-label" for="q">{{ label }}</label>
+ <div class="search-row">
+  <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Name, Wirkstoff, Inhaber, PZN" aria-describedby="search-hint" aria-controls="search-results">
+  <button class="key key-signal" type="submit">{{ icon("search") }}Suchen</button>
+ </div>
+ <p id="search-hint" class="hint">Alle <span class="num">{{ KAT.n_products|n }}</span> zugelassenen Humanarzneispezialitäten laut BASG-Arzneispezialitätenregister und alle Packungen im Archiv der BASG-Liste. Ohne JavaScript führt die Suche zur <a href="{{ root }}wirkstoffe/">Wirkstoffliste A–Z</a>.</p>
+</form>
+<p id="search-count" class="search-count" role="status"></p>
+<div id="search-results" class="search-results"></div>
+{%- endmacro %}

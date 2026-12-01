@@ -6,8 +6,11 @@
 <title>{% block title %}{% endblock %} – {{ SITE_TITLE }}</title>
 <meta name="description" content="{% block description %}Offenes Archiv und Auswertung der österreichischen Meldungen zu Vertriebseinschränkungen von Arzneimitteln (BASG).{% endblock %}">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="data:,">
+<link rel="icon" href="{{ root }}assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="{{ root }}assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ root }}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{{ root }}assets/style.css?v={{ style_version }}">
+{% block head %}{% endblock %}
 </head>
 <body data-generated="{{ generated }}" data-basg-fetch="{{ basg_fetch }}">
 <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -44,7 +47,7 @@
 </main>
 <footer id="footer-sources" class="site-footer">
  <p><strong>Stand der Daten:</strong> BASG-Liste vom <span class="num">{{ sid }}</span> (producedOn) · Stichtag <span class="num">{{ ref|de }}</span> · Seite erzeugt <span class="num">{{ generated_local }}</span> · letzter erfolgreicher BASG-Abruf <span class="num">{{ basg_fetch_local }}</span></p>
- <p><strong>Quellen:</strong> Bundesamt für Sicherheit im Gesundheitswesen (BASG), <a href="https://webservices.basg.gv.at/medicineshortage/export/v1/download">Vertriebseinschränkungen (Export)</a>; ELGA TermGit, <a href="https://termgit.elga.gv.at/CodeSystem-asp-liste.html">ASP-Liste</a>{% if asp_version %} (Version {{ asp_version }}){% endif %}; Engpasslisten weiterer Behörden für die <a href="{{ root }}fruehwarnung/">Frühwarnliste</a> (siehe <a href="{{ root }}methodik/#fruehwarnung">Methodik</a>). Dieses Angebot ist kein Angebot des BASG.</p>
+ <p><strong>Quellen:</strong> Bundesamt für Sicherheit im Gesundheitswesen (BASG), <a href="https://webservices.basg.gv.at/medicineshortage/export/v1/download">Vertriebseinschränkungen (Export)</a> und <a href="https://medikamente.basg.gv.at/">Arzneispezialitätenregister (Medikamente Info Austria)</a>, nach den <a href="https://www.basg.gv.at/fuer-unternehmen/online-service/nutzungsbedingungen">Nutzungsbedingungen des BASG</a>; Engpasslisten weiterer Behörden für die <a href="{{ root }}fruehwarnung/">Frühwarnliste</a> (siehe <a href="{{ root }}methodik/#fruehwarnung">Methodik</a>). Dieses Angebot ist kein Angebot des BASG.</p>
  <p>Code: Apache-2.0 · Eigene Texte und Auswertungen: CC BY 4.0 · Daten der Quellen: nach deren Bedingungen (siehe <a href="{{ root }}methodik/#sources">Methodik</a>)</p>
  <p><strong>Hinweis:</strong> Information für Fachkreise ohne Gewähr. Keine Therapie- oder Austauschempfehlung. Maßgeblich ist die amtliche BASG-Liste.</p>
  <p><a href="{{ root }}impressum/">Impressum</a> · <a href="{{ root }}datenschutz/">Datenschutz</a> · <a href="{{ root }}methodik/">Methodik und Quellen</a></p>

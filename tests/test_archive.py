@@ -441,6 +441,11 @@ def test_link_search_paging_and_html_marker(tmp_path):
     newest = "https://ro.test/_/D%20M/13.11.2026%20Notificari%20Sunset.pdf"
     e = fetch_source(archive, ro, opener=opener_for({ro.url: page, newest: b"%PDF-1.7"}), sleep=lambda s: None)
     assert e["ok"] and e["file_url"] == newest
+    # ANMDMR wrote "27.11. 2026" (space before the year) in the issue of 27.11.2026
+    page = b'<a href="/_/D M/20.11.2026 Notificari Sunset.pdf">alt</a> <a href="/_/D M/27.11. 2026 Notificari Sunset.pdf">neu</a>'
+    newest = "https://ro.test/_/D%20M/27.11.%202026%20Notificari%20Sunset.pdf"
+    e = fetch_source(archive, ro, opener=opener_for({ro.url: page, newest: b"%PDF-1.7 b"}), sleep=lambda s: None)
+    assert e["ok"] and e["file_url"] == newest
     bad = fetch_source(archive, ro, opener=opener_for({ro.url: b"<p>keine Liste</p>"}), sleep=lambda s: None)
     assert not bad["ok"] and "keine Datei verlinkt" in bad["error"]
 

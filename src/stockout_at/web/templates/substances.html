@@ -6,7 +6,7 @@
 <h1 class="page-title">Wirkstoffe A–Z</h1>
 <p class="lead">Alle Wirkstoffe der zugelassenen Arzneispezialitäten laut BASG-Arzneispezialitätenregister und alle Wirkstoffe mit mindestens einer Packung im Archiv der BASG-Liste, nach Anfangsbuchstaben. Jede Wirkstoffseite zeigt je Arzneispezialität den Meldestatus beim BASG.</p>
 <section id="search" class="block az-search" aria-label="Arzneimittel suchen">
- {{ m.search_form(root, "Arzneimittel suchen (Name, Wirkstoff, Zulassungsnummer oder PZN)") }}
+ {{ m.search_form(root, "Arzneimittel suchen (Name, Wirkstoff, Zulassungsnummer; PZN nur bei Packungen, die auf der BASG-Liste stehen oder standen)") }}
 </section>
 <nav aria-label="Buchstaben" class="letters az-index"><ul>{% for letter, items in letters %}<li id="l-{{ 'x' if letter == '#' else letter }}"><a href="{{ root }}{{ items[0].letter_path }}"><span class="az-l">{{ "0–9" if letter == "#" else letter }}</span> <span class="az-n num">{{ items|length }}</span></a></li>{% endfor %}</ul></nav>
 <p class="small">Zahl neben dem Buchstaben: Wirkstoffe mit diesem Anfangsbuchstaben.</p>

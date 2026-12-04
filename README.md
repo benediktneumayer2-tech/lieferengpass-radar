@@ -152,6 +152,7 @@ These are design choices, not a validation: the radar is not a validated compute
 
 The frozen models and the test plan are unchanged (same hashes). The changes concern how data are archived and read, plus one added check, one pre-registered follow-up analysis and the public website.
 
+- **4 Dec 2026 – extended liability notice; PZN explained.** The legal notice (Impressum) now states in detail what the site does and does not say: it shows only what was reported to and published by the BASG, says nothing about actual availability or stock ("keine Meldung" does not mean "available"), takes over authority data unchanged and is not meant for decisions about individual patients. The footer of every page repeats the key points. The search and the method page explain why only packages that are or were on the BASG shortage list have a PZN.
 - **1 Dec 2026 – website shows BASG data only; all approved medicines findable.** Every approved human medicinal product in the BASG product register ("Medikamente Info Austria") gets a row with its status on the BASG shortage list, past reports and a 24-month strip. Where nothing is reported, the site says "keine Meldung" (no report) and makes no claim about availability. Package data derived from the ELGA ASP list (short names, pack sizes, the "lieferbar" flag, PZNs the BASG does not publish) are no longer shown. The ASP list remains an internal input of the unchanged models and of the early-warning list. Only the reference instance fetches the register export; without it the catalogue is left out.
 - **29 Nov 2026 – favicon.** A small radar icon in the browser tab.
 - **24 Nov 2026 – two website figures made clearer.** The figure on announced resupply dates now shows bars by size of each change, split into changes made before and only after the old date had passed. The calibration panel on the start page labels the ideal diagonal and the retrospective band directly. Data, classes and the fixed display rules are unchanged.
@@ -166,7 +167,7 @@ The frozen models and the test plan are unchanged (same hashes). The changes con
 
 ## Status and limits
 
-| Part | Status on 1 Dec 2026 |
+| Part | Status on 4 Dec 2026 |
 |---|---|
 | Daily archive | running on the reference instance since 17 Oct 2026; no BASG day missing; raw copies of further sources since 16 Nov 2026 |
 | Episodes | history back to 10 Apr 2021 from 28 snapshots, 10 of them truncated |

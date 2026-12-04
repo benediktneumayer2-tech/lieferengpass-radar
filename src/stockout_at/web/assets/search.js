@@ -122,7 +122,9 @@
     if (!r) return;
     var frag = document.createDocumentFragment();
     if (!r.subs.length && !r.prods.length && !r.pkgs.length) {
-      var p = el("p", "Keine Treffer für „" + q.trim() + "“. ");
+      var p = el("p", "Keine Treffer für „" + q.trim() + "“. " + (/^\s*[0-9][0-9\s-]{3,}$/.test(q)
+        ? "Zu dieser Nummer gibt es seit 2021 keine Meldung auf der BASG-Liste; das heißt nicht, dass das Arzneimittel lieferbar ist. "
+        : ""));
       p.appendChild(link("wirkstoffe/", "Zur Wirkstoffliste A–Z"));
       frag.appendChild(p);
       count.textContent = "Keine Treffer";

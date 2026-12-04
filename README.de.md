@@ -152,6 +152,7 @@ Das sind Entscheidungen im Aufbau, keine Validierung: Das Radar ist kein validie
 
 Die eingefrorenen Modelle und der Prüfplan sind unverändert (gleiche Hashes). Geändert hat sich, wie Daten archiviert und gelesen werden; dazu kommen eine Zusatzprüfung und eine vorab festgelegte Folgeauswertung und die öffentliche Website.
 
+- **04.12.2026 – Haftungshinweis erweitert; PZN erklärt.** Das Impressum führt jetzt genau aus, was die Website aussagt und was nicht: Sie zeigt nur, was dem BASG gemeldet und von ihm veröffentlicht wurde, sagt nichts über tatsächliche Verfügbarkeit oder Lagerbestände („keine Meldung“ heißt nicht „lieferbar“), übernimmt Angaben der Behörden unverändert und ist nicht für Entscheidungen im Einzelfall bestimmt. Die Fußzeile jeder Seite nennt das Wichtigste. Suche und Methodik erklären, warum nur Packungen eine PZN haben, die auf der BASG-Liste stehen oder standen.
 - **01.12.2026 – Website nur mit BASG-Daten; alle zugelassenen Arzneimittel auffindbar.** Jede zugelassene Humanarzneispezialität aus dem BASG-Arzneispezialitätenregister („Medikamente Info Austria“) hat eine Zeile mit ihrem Status auf der BASG-Liste, den bisherigen Meldungen und einem Streifen über 24 Monate. Wo nichts gemeldet ist, steht „keine Meldung“, ohne Aussage über die Verfügbarkeit. Aus der ELGA-ASP-Liste abgeleitete Packungsangaben (Kurzbezeichnungen, Packungsgrößen, „lieferbar“, PZN, die das BASG nicht veröffentlicht) zeigt die Website nicht mehr. Die ASP-Liste bleibt interne Eingabe der unveränderten Modelle und der Frühwarnliste. Den Registerexport ruft nur die Referenzinstanz ab; ohne ihn entfällt der Katalog.
 - **29.11.2026 – Favicon.** Ein kleines Radarsymbol im Browser-Tab.
 - **24.11.2026 – zwei Grafiken der Website verständlicher.** Die Grafik zu angekündigten Lieferterminen zeigt nun Balken nach Größe jeder Änderung, getrennt nach Änderungen vor und erst nach Ablauf des alten Termins. Das Kalibrierungsfeld der Startseite beschriftet die ideale Diagonale und das Rückblick-Band direkt. Daten, Klassen und die festgeschriebenen Darstellungsregeln sind unverändert.
@@ -166,7 +167,7 @@ Die eingefrorenen Modelle und der Prüfplan sind unverändert (gleiche Hashes). 
 
 ## Stand und Grenzen
 
-| Teil | Stand am 01.12.2026 |
+| Teil | Stand am 04.12.2026 |
 |---|---|
 | Tagesarchiv | läuft in der Referenzinstanz seit 17.10.2026; seither kein BASG-Tag fehlend; seit 16.11.2026 auch Rohkopien weiterer Quellen |
 | Episoden | Vorgeschichte ab 10.04.2021 aus 28 Einzelaufnahmen, davon 10 abgeschnitten |

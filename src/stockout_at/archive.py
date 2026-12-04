@@ -358,8 +358,8 @@ PT_MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho"
 
 
 def _link_day(text: str) -> date | None:
-    """First date in a link: 13.11.2026, 1.1.2026, 13 novembro 2026 or 13 de novembro de 2026."""
-    m = re.search(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b", text)
+    """First date in a link: 13.11.2026, 1.1.2026, 27.11. 2026, 13 novembro 2026 or 13 de novembro de 2026."""
+    m = re.search(r"\b(\d{1,2})\. ?(\d{1,2})\. ?(\d{4})\b", text)
     if m:
         day, month, year = int(m[1]), int(m[2]), int(m[3])
     else:

@@ -190,6 +190,16 @@ The reference instance produced the frozen models, the prediction log and the sc
 - **Never publish your `data/` folder:** the archive holds raw data from the German BfArM, which may not be republished without consent, and the database keeps the BASG phone column. It is in `.gitignore`.
 - **The website** hides phone numbers and BfArM reports, sets no cookies and loads nothing from third parties; tests check all three ([WEBSITE.md](documentation/WEBSITE.md#regeln-der-darstellung-umgesetzt)). No port is open except during `stockout preview`, on 127.0.0.1.
 
+## Who is behind it
+
+I hold a BSc in Pharmacy and work in quality management within the pharmaceutical sector. There, I recognized the need for a statistical approach to better manage supply shortages — for individual medicines as well as for entire active substances.
+
+That is why I built lieferengpass-radar.at with the help of AI coding agents, to contribute to improvements in this area.
+
+The project is independent, entirely privately funded, and pursues no commercial interest; its source code is open source.
+
+Contact and feedback are always welcome – my contact details can be found in the [Impressum (legal notice)](https://lieferengpass-radar.at/impressum/).
+
 ## How it was built
 
 The radar was developed with AI coding agents (Claude Code). The author contributed the domain knowledge and the specification — which sources to use, when a shortage episode starts and ends, the test plan and the decision to freeze it, the stated limits — and validated the results; the agents wrote most of the code. Commits made with an agent carry a `Co-Authored-By` trailer.

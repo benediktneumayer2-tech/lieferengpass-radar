@@ -190,6 +190,16 @@ Die Referenzinstanz hat die eingefrorenen Modelle, das Vorhersageprotokoll und d
 - **Den eigenen Ordner `data/` nie veröffentlichen:** Das Archiv enthält Rohdaten des deutschen BfArM, die ohne Zustimmung nicht weitergegeben werden dürfen, und die Datenbank die Telefonspalte des BASG-Registers. Er steht in `.gitignore`.
 - **Die Website** blendet Telefonnummern und BfArM-Meldungen aus, setzt keine Cookies und lädt nichts von Dritten; Tests prüfen alle drei Punkte ([WEBSITE.md](documentation/WEBSITE.md#regeln-der-darstellung-umgesetzt)). Offen ist kein Port, außer während `stockout preview`, und dann nur an `127.0.0.1`.
 
+## Wer dahintersteht
+
+Ich habe Pharmazie (BSc) studiert und arbeite im Qualitätsmanagement im Arzneimittelbereich. Dort ist mir aufgefallen, dass der Umgang mit Lieferengpässen einen statistischen Ansatz erfordert – sowohl bei einzelnen Arzneimitteln als auch bei ganzen Wirkstoffen.
+
+Deshalb habe ich lieferengpass-radar.at mit Unterstützung von KI-Coding-Agenten gebaut, um in diesem Bereich einen Beitrag zur Verbesserung zu leisten.
+
+Das Projekt ist unabhängig, vollständig privat finanziert und verfolgt kein kommerzielles Interesse. Der Quellcode ist offen (Open Source).
+
+Kontakt und Rückmeldungen sind jederzeit willkommen – die Kontaktdaten finden sich im [Impressum](https://lieferengpass-radar.at/impressum/).
+
 ## Wie es entstanden ist
 
 Das Radar wurde mit KI-Coding-Agenten (Claude Code) entwickelt. Vom Autor stammen das Fachwissen und die Spezifikation – welche Quellen, wann eine Engpass-Episode beginnt und endet, der Prüfplan und die Entscheidung, ihn einzufrieren, die genannten Grenzen – sowie die Validierung der Ergebnisse; den Großteil des Codes schrieben die Agenten. Commits, die mit einem Agenten entstanden, tragen eine `Co-Authored-By`-Zeile.

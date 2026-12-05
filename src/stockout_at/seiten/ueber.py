@@ -5,8 +5,17 @@ from . import Quellen
 
 NAME = "Benedikt Neumayer"
 ORT = "Wien"
-# The owner's short personal text goes here, paragraph by paragraph. While empty, the page shows no placeholder.
-PERSOENLICHER_TEXT: tuple[str, ...] = ()
+# The owner's short personal text, paragraph by paragraph (released by the owner on 05.12.2026).
+PERSOENLICHER_TEXT: tuple[str, ...] = (
+    "Ich habe Pharmazie (BSc) studiert und arbeite im Qualitätsmanagement im Arzneimittelbereich. Dort ist mir "
+    "aufgefallen, dass der Umgang mit Lieferengpässen einen statistischen Ansatz erfordert – sowohl bei einzelnen "
+    "Arzneimitteln als auch bei ganzen Wirkstoffen.",
+    "Deshalb habe ich lieferengpass-radar.at mit Unterstützung von KI-Coding-Agenten gebaut, um in diesem Bereich "
+    "einen Beitrag zur Verbesserung zu leisten.",
+    "Das Projekt ist unabhängig, vollständig privat finanziert und verfolgt kein kommerzielles Interesse. "
+    "Der Quellcode ist offen (Open Source).",
+    "Kontakt und Rückmeldungen sind jederzeit willkommen – die Kontaktdaten finden sich im Impressum.",
+)
 
 
 def context(q: Quellen) -> dict:

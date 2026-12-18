@@ -55,14 +55,15 @@
 </section>
 
 <section id="forecast-vs-report" aria-labelledby="f22-h">
- <h2 id="f22-h" class="vh">Vorhersage gegen Meldung</h2>
+ <h2 id="f22-h" class="vh">Wahrscheinlichkeit gegen Meldung</h2>
  {% if f22 %}
  <div class="f22-grid">
   {{ m.figure(**f22.figure) }}
   <aside class="module f22-side" aria-labelledby="f22-side-h">
    <h3 id="f22-side-h" class="lg">Stand und Phasen</h3>
    <dl class="tiles">
-    {{ m.readout("Stand", f22.stand, small=true) }}
+    {{ m.readout("BASG-Stand", f22.stand, small=true) }}
+    {{ m.readout("Letzter Protokolltag", f22.protokolltag, small=true) }}
     <div class="tile"><dt class="lg">Im Protokoll</dt><dd class="sm">{{ f22.im_protokoll }} <span class="f22-unit">Wirkstoffe</span></dd></div>
    </dl>
    {% for ph in f22.phases %}
@@ -80,13 +81,14 @@
   </aside>
  </div>
  {% else %}
- <p class="notice">Die Grafik „Vorhersage gegen Meldung“ konnte in diesem Lauf nicht berechnet werden. <a href="{{ root }}projekt/modell/">So wird das Modell geprüft</a></p>
+ <p class="notice">Die Grafik „Wahrscheinlichkeit gegen Meldung“ konnte in diesem Lauf nicht berechnet werden. <a href="{{ root }}projekt/modell/">So wird das Modell geprüft</a></p>
  {% endif %}
 </section>
 
 <section id="early-warning" class="block own" aria-labelledby="ew-h">
  <h2 id="ew-h">Frühwarnung {{ m.own() }}</h2>
- <p>In Österreich ohne BASG-Meldung, aber in mindestens zwei anderen Ländern gerade als Engpass gemeldet: <a href="{{ root }}fruehwarnung/"><span class="num">{{ (fw_counts.A or 0) + (fw_counts.B or 0) + (fw_counts.C or 0) }}</span> Wirkstoffe</a>, davon <span class="num">{{ fw_counts.A or 0 }}</span> in fünf oder mehr Ländern (Stufe A). Ein Hinweis, keine Prognose.</p>
+ <p>In Österreich ohne aktive BASG-Meldung, mit Meldungen aus mindestens zwei anderen Ländern: <a href="{{ root }}fruehwarnung/"><span class="num">{{ (fw_counts.A or 0) + (fw_counts.B or 0) + (fw_counts.C or 0) }}</span> Wirkstoffe</a>, davon <span class="num">{{ fw_counts.A or 0 }}</span> mit Meldungen aus fünf oder mehr Ländern (Stufe A). Ein Hinweis, keine Prognose.</p>
+ {% if foreign_warnings %}<p><a href="{{ root }}fruehwarnung/#auslandsstand">Hinweise zum Stand der Auslandslisten</a></p>{% endif %}
 </section>
 
 <section id="weekly-changes" class="block" aria-labelledby="week-h">

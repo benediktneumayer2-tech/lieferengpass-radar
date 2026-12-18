@@ -137,6 +137,26 @@ def _local(dt: datetime | None) -> str:
     return dt.astimezone(archive_status.VIENNA).strftime("%d.%m.%Y, %H:%M") if dt else "unbekannt"
 
 
+def _foreign_warnings(coverage: dict | None, now: datetime) -> list[str]:
+    if not coverage:
+        return []
+    warnings = []
+    for country, _, key, _ in FOREIGN_SOURCES:
+        if key in SITE_HIDDEN_SOURCES:
+            continue
+        source = coverage["sources"][key]
+        since, last_ok, version = (_ts(source[k]) for k in ("outage_since", "last_ok", "last_new_version"))
+        if since:
+            issue = f"seit {since.astimezone(archive_status.VIENNA):%d.%m.%Y} keine gültige Lieferung"
+        elif last_ok and now - last_ok > timedelta(hours=STALE_HOURS):
+            issue = f"letzter gültiger Abruf am {last_ok.astimezone(archive_status.VIENNA):%d.%m.%Y}"
+        else:
+            continue
+        using = f"verwendet wird der Stand vom {version.astimezone(archive_status.VIENNA):%d.%m.%Y}" if version else "kein nutzbarer Stand"
+        warnings.append(f"{country}: {issue}, {using}.")
+    return warnings
+
+
 class Data:
     """Everything the templates need, loaded once from the database."""
 
@@ -370,9 +390,11 @@ def generate(db_path: Path, out_dir: Path, ref: date | None = None, archive: Arc
         s["atc5s"] = sorted(atcs)
         s["foreign"] = fruehwarnung.by_country([it for a in sorted(atcs) for it in fw["items_by_atc"].get(a, [])])
     coverage = archive_status.collect(archive, None, now) if archive is not None and archive.manifest.exists() else None
-    basg_ok = _ts(coverage["sources"]["basg"]["last_ok"]) if coverage else None
-    data_time = basg_ok or _ts(data.sid)
-    stale = data_time is None or now - data_time > timedelta(hours=STALE_HOURS)
+    basg_ok = _ts(coverage["sources"]["basg"]["last_fetch"]) if coverage else None
+    basg_date = _ts(data.sid)
+    stale = now - basg_date > timedelta(hours=STALE_HOURS)
+    basg_day = basg_date.astimezone(archive_status.VIENNA).date()
+    basg_fetch = basg_ok.astimezone(archive_status.VIENNA) if basg_ok else None
 
     env = Environment(loader=FileSystemLoader(WEB / "templates"), autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
     env.filters["de"] = lambda v: de(v if isinstance(v, date) else d(v))
@@ -383,9 +405,11 @@ def generate(db_path: Path, out_dir: Path, ref: date | None = None, archive: Arc
         SITE_TITLE=SITE_TITLE,
         sid=data.sid,
         ref=data.ref,
-        generated=now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         generated_local=_local(now),
-        basg_fetch=(basg_ok.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if basg_ok else ""),
+        basg_stand=basg_date.isoformat(),
+        basg_day=basg_day,
+        basg_fetch_time=basg_fetch.strftime("%H:%M") if basg_fetch else None,
+        basg_fetch_day=basg_fetch.date() if basg_fetch else None,
         basg_fetch_local=_local(basg_ok) if basg_ok else "unbekannt",
         stale=stale,
         stale_hours=STALE_HOURS,
@@ -396,6 +420,7 @@ def generate(db_path: Path, out_dir: Path, ref: date | None = None, archive: Arc
         TIERS=fruehwarnung.TIERS,
         COUNTRY_NAMES=fruehwarnung.COUNTRY_NAMES,
         fw_counts=fw["counts"],
+        foreign_warnings=_foreign_warnings(coverage, now),
         NAV=NAV,
         PROJECT_PAGES=PROJECT_PAGES,
         KAT=kat,

@@ -7,14 +7,20 @@ import os
 import sys
 import time
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from . import legacy, metrics
-from .build import build
+from .build import build, latest_capture
 from .archive import SOURCES, Archive, fetch_all, last_success, retry_due, utcnow
 from .mirror import mirror, verify
-from .status import MIRROR_OFF, STALE_HOURS, collect, render
+from .status import MIRROR_OFF, STALE_HOURS, VIENNA, collect, render
+
+# These feeds supply the catalogue, retrospective analyses or shadow features.
+WARNING_SOURCES = {"eudragmdp", "edqm", "mia_asp", "mia_abst", "mia_ve", "erviss_ili", "sari_region", "sari_patient"} | {
+    name for name, source in SOURCES.items() if source.watch
+}
 
 
 def _paths(args) -> tuple[Archive, Path | None, Path | None]:
@@ -47,7 +53,7 @@ def _hours_since_success(archive: Archive, name: str) -> float | None:
 
 
 def _result(archive: Archive, e: dict) -> bool:
-    """Print one fetch result; True for an error (BASG, or no success for STALE_HOURS; never a watched source)."""
+    """Print one fetch result and report whether it fails the run."""
     if e["ok"]:
         what = "unverändert" if e["duplicate"] else "neu"
         warn = f" WARNUNG: {'; '.join(e['warnings'])}" if e.get("warnings") else ""
@@ -55,12 +61,19 @@ def _result(archive: Archive, e: dict) -> bool:
         return False
     kept = f" (Antwort aufbewahrt: {e['path']})" if e.get("path") else ""
     hours = _hours_since_success(archive, e["source"])
-    if SOURCES[e["source"]].watch:
-        since = "noch kein Erfolg" if hours is None else f"letzter Erfolg vor {hours:.0f} h"
-        print(f"WARNUNG {e['source']}: {e['error']}{kept} (beobachtete Quelle, {since}; nur Warnung)")
+    since = "noch kein Erfolg" if hours is None else f"letzter Erfolg vor {hours:.0f} h"
+    if e["source"].startswith("mia_") or e["source"] == "sukl_sk":
+        last = latest_capture(archive, e["source"])
+        if last and last.get("fetched_at"):
+            captured = datetime.fromisoformat(last["fetched_at"]).astimezone(VIENNA)
+            age = (utcnow() - captured).total_seconds() / 3600
+            kept += f" (verwendet: Fassung vom {captured:%d.%m.%Y}, {age:.0f} h alt)"
+    if e["source"] in WARNING_SOURCES:
+        kind = "beobachtete Quelle" if SOURCES[e["source"]].watch else "Zusatzquelle"
+        print(f"WARNUNG {e['source']}: {e['error']}{kept} ({kind}, {since}; nur Warnung)")
         return False
     if e["source"] == "basg" or hours is None or hours > STALE_HOURS:
-        print(f"FEHLER {e['source']}: {e['error']}{kept}")
+        print(f"FEHLER {e['source']}: {e['error']}{kept} ({since})")
         return True
     print(f"WARNUNG {e['source']}: {e['error']}{kept} "
           f"(letzter Erfolg vor {hours:.0f} h, FEHLER erst nach {STALE_HOURS} h)")
@@ -129,7 +142,7 @@ def cmd_status(args) -> int:
     print(json.dumps(report, ensure_ascii=False, indent=1) if args.json else render(report))
     if args.verify and mirror_root is not None and not args.json:
         print(f"Prüfsummen der Kopie: {'alle gleich' if not report['mirror']['verify_mismatches'] else 'ABWEICHUNGEN'}")
-    return 2 if report["warnings"] else 0
+    return 2 if any(warning.partition(":")[0] not in WARNING_SOURCES for warning in report["warnings"]) else 0
 
 
 def cmd_import_legacy(args) -> int:
@@ -173,14 +186,19 @@ def cmd_build(args) -> int:
     print(f"Datenbank neu gebaut: {args.db} ({time.monotonic() - started:.1f} s)")
     for table, n in counts.items():
         print(f"  {table:<18} {n}")
-    if args.export_json:
-        ref = date.fromisoformat(args.ref_date) if args.ref_date else None
-        conn = metrics.connect(Path(args.db))
-        try:
-            paths = metrics.export_json(conn, Path(args.export_json), ref)
-        finally:
-            conn.close()
-        print(f"Kennzahlen exportiert: {', '.join(p.name for p in paths)} nach {args.export_json}")
+    if getattr(args, "export_json", None):
+        return _export_metrics(args)
+    return 0
+
+
+def _export_metrics(args) -> int:
+    ref = date.fromisoformat(args.ref_date) if args.ref_date else None
+    conn = metrics.connect(Path(args.db))
+    try:
+        paths = metrics.export_json(conn, Path(args.export_json), ref)
+    finally:
+        conn.close()
+    print(f"Kennzahlen exportiert: {', '.join(p.name for p in paths)} nach {args.export_json}")
     return 0
 
 
@@ -217,12 +235,12 @@ def _watched(args) -> None:
 
 
 def cmd_daily(args) -> int:
-    """fetch (+Kopie) -> build (+JSON) -> Rückblick -> site -> Merkmalsprotokoll (+Kopie) -> beobachtete Quellen;
-    every step is attempted while BASG data exist; the watched sources never fail the run."""
-    archive = Archive(Path(args.archive))
+    """Fetch and rebuild, secure the daily logs, then build the site and fetch watched sources."""
+    archive, mirror_root, mount = _paths(args)
+    day = _vienna_day()
     failed = []
 
-    def step(name: str, fn) -> None:
+    def step(name: str, fn) -> bool:
         try:
             code = fn()
         except Exception as exc:  # noqa: BLE001 - a failing step must not stop the next one
@@ -231,16 +249,27 @@ def cmd_daily(args) -> int:
         if code:
             failed.append(name)
         print(f"Schritt {name}: {'FEHLER' if code else 'OK'}")
+        return not code
 
     step("Abruf", lambda: cmd_fetch(args))
     if not any(e.get("source") == "basg" and e.get("ok") and e.get("path") for e in archive.entries()):
         print("FEHLER: keine BASG-Daten im Archiv, Datenbank und Website nicht erzeugt")
         return 1
     args.export_json = args.export_json or str(Path(args.db).parent / "json")
-    step("Datenbank", lambda: cmd_build(args))
-    step("Rückblick", lambda: _rueckblick_json(args))
-    step("Website", lambda: cmd_site(args))
-    step("Protokoll", lambda: cmd_protokoll(args))
+    build_args = argparse.Namespace(**{**vars(args), "export_json": None})
+    if step("Datenbank", lambda: cmd_build(build_args)):
+        with TemporaryDirectory(prefix=".tagesprotokoll-", dir=archive.root) as tmp:
+            staged = Archive(Path(tmp))
+            log_ok = step("Protokoll", lambda: _write_daily_logs(Path(args.db), archive, staged, day))
+            step("Kennzahlen", lambda: _export_metrics(args))
+            step("Rückblick", lambda: _rueckblick_json(args))
+            step("Website", lambda: cmd_site(args))
+            if not failed:
+                step("Tagesdateien", lambda: _publish_daily_logs(archive, staged, day))
+        if log_ok and mirror_root is not None:
+            step("Protokollkopie", lambda: not _mirror(archive, mirror_root, mount))
+    else:
+        print("Protokoll übersprungen: Datenbankneubau fehlgeschlagen")
     _watched(args)
     print("Tageslauf: " + (f"FEHLER in {', '.join(failed)}" if failed else "alles OK"))
     return 1 if failed else 0
@@ -316,21 +345,59 @@ def cmd_bewertung(args) -> int:
     return 0
 
 
-def cmd_protokoll(args) -> int:
-    """Feature log of the day (Z3, § 21 shadow feature) into the archive, then copy it to the mirror."""
-    from datetime import datetime
+def _vienna_day() -> str:
+    return datetime.now(VIENNA).date().isoformat()
 
-    from . import merkmale
+
+def _write_daily_logs(db: Path, archive: Archive, staged: Archive, day: str) -> int:
+    from . import merkmale, modell
     from .site import HIDDEN_SOURCES
-    from .status import VIENNA
 
-    archive, mirror_root, mount = _paths(args)
-    day = datetime.now(VIENNA).date().isoformat()
-    path, rows, log = merkmale.run(Path(args.db), archive, day, HIDDEN_SOURCES)
+    preds = merkmale.predict_day(db, archive, day)
+    log = modell.LOG_DIR / day[:4] / f"{day}.csv.gz"
+    if _vienna_day() != day:
+        raise ValueError(f"Wiener Kalendertag seit Laufstart gewechselt ({day})")
+    destination = staged if (archive.root / log).exists() else archive
+    modell.write_log(destination.root, day, preds["zeilen"], preds["pruefplan"])
+    print(f"Vorhersageprotokoll: {archive.root / log}" + (" (Ersatz vorgemerkt)" if destination is staged else ""))
+
+    conn = metrics.connect(db)
+    try:
+        rows = merkmale.rows(conn, archive, day, HIDDEN_SOURCES, preds)
+    finally:
+        conn.close()
+    if not rows:
+        raise ValueError("keine Zeilen für das Merkmalsprotokoll")
+    path = merkmale.DIR / day[:4] / f"{day}.csv.gz"
+    if _vienna_day() != day:
+        raise ValueError(f"Wiener Kalendertag seit Laufstart gewechselt ({day})")
+    destination = staged if (archive.root / path).exists() else archive
+    merkmale.write(destination, day, rows)
     hints = Counter(h for r in rows for h in r["hinweis"].split("+") if h)
     stopped = sum(1 for r in rows if r["vertrieb_eingestellt_gemeldet"] == 1)
-    print(f"Merkmalsprotokoll: {path} ({len(rows)} Produkte; Hinweise {dict(sorted(hints.items()))}; § 21 gemeldet {stopped})")
-    print(f"Vorhersageprotokoll: {log}" if log else "Vorhersageprotokoll: kein Prüfplan eingefroren")
+    print(f"Merkmalsprotokoll: {archive.root / path} ({len(rows)} Produkte; "
+          f"Hinweise {dict(sorted(hints.items()))}; § 21 gemeldet {stopped})")
+    return 0
+
+
+def _publish_daily_logs(archive: Archive, staged: Archive, day: str) -> int:
+    if _vienna_day() != day:
+        raise ValueError(f"Wiener Kalendertag seit Laufstart gewechselt ({day})")
+    for path in sorted(staged.root.glob(f"protokoll/*/{day[:4]}/{day}.csv.gz")):
+        path.replace(archive.root / path.relative_to(staged.root))
+    return 0
+
+
+def cmd_protokoll(args) -> int:
+    """Rebuild the database and record the Vienna day's features and predictions."""
+    archive, mirror_root, mount = _paths(args)
+    day = _vienna_day()
+    if cmd_build(args):
+        return 1
+    with TemporaryDirectory(prefix=".tagesprotokoll-", dir=archive.root) as tmp:
+        staged = Archive(Path(tmp))
+        _write_daily_logs(Path(args.db), archive, staged, day)
+        _publish_daily_logs(archive, staged, day)
     if mirror_root is not None:
         return 0 if _mirror(archive, mirror_root, mount) else 1
     return 0
@@ -405,7 +472,7 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--ref-date", metavar="JJJJ-MM-TT", help="Stichtag (Standard: letzter Schnappschuss)")
     w.set_defaults(func=cmd_site)
 
-    t = sub.add_parser("daily", help="Tageslauf: Abruf (+Kopie), Datenbank (+JSON), Rückblick, Website, Merkmalsprotokoll")
+    t = sub.add_parser("daily", help="Tageslauf: Abruf, Datenbank, Tagesprotokolle, Rückblick, Website")
     t.add_argument("--source", action="append", choices=sorted(SOURCES))
     t.add_argument("--db", default=db_default)
     t.add_argument("--out", default=site_default)

@@ -1,0 +1,124 @@
+{
+ "art": "ridge-logit",
+ "formel": "1 / (1 + exp(-(Achsenabschnitt + Summe(Gewicht * Merkmal))))",
+ "herkunft": {
+  "anlass": "interne, mit KI-Modellen durchgefuehrte Ueberpruefung auf den Daten von 2026",
+  "festgelegt_am": "2026-12-06"
+ },
+ "horizonte": {
+  "28": {
+   "faelle_gesamt": 95228,
+   "gewichte": {
+    "achsenabschnitt": -5.3108,
+    "log_produktzahl": 0.7675,
+    "meldezahl": 0.5146
+   },
+   "gewichte_geprueft": {
+    "achsenabschnitt": -5.2762,
+    "log_produktzahl": 0.7693,
+    "meldezahl": 0.4564
+   },
+   "lernfaelle": 66282,
+   "wahl_l2": {
+    "l2": 30.0,
+    "logloss_validierung": {
+     "0.3": 0.06905,
+     "1.0": 0.06905,
+     "3.0": 0.06904,
+     "10.0": 0.06902,
+     "30.0": 0.06899,
+     "100.0": 0.0691
+    }
+   }
+  },
+  "56": {
+   "faelle_gesamt": 92508,
+   "gewichte": {
+    "achsenabschnitt": -4.6207,
+    "log_produktzahl": 0.7802,
+    "meldezahl": 0.5199
+   },
+   "gewichte_geprueft": {
+    "achsenabschnitt": -4.5598,
+    "log_produktzahl": 0.769,
+    "meldezahl": 0.4471
+   },
+   "lernfaelle": 63477,
+   "wahl_l2": {
+    "l2": 100.0,
+    "logloss_validierung": {
+     "0.3": 0.11193,
+     "1.0": 0.11192,
+     "3.0": 0.11191,
+     "10.0": 0.11188,
+     "30.0": 0.1118,
+     "100.0": 0.1117
+    }
+   }
+  },
+  "84": {
+   "faelle_gesamt": 89735,
+   "gewichte": {
+    "achsenabschnitt": -4.2483,
+    "log_produktzahl": 0.8065,
+    "meldezahl": 0.5366
+   },
+   "gewichte_geprueft": {
+    "achsenabschnitt": -4.1814,
+    "log_produktzahl": 0.7968,
+    "meldezahl": 0.4675
+   },
+   "lernfaelle": 60781,
+   "wahl_l2": {
+    "l2": 100.0,
+    "logloss_validierung": {
+     "0.3": 0.14706,
+     "1.0": 0.14706,
+     "3.0": 0.14704,
+     "10.0": 0.147,
+     "30.0": 0.14689,
+     "100.0": 0.1467
+    }
+   }
+  }
+ },
+ "lernen": {
+  "achsenabschnitt_bestraft": false,
+  "basg_rekonstruktion": "2026-12-04T02:00:12",
+  "erster_stichtag": "2024-01-01",
+  "fallauswahl": "vermarkteter Wirkstoff (ATC5) ohne aktive BASG-Meldung, wie Knowledge im archivierten Modus",
+  "gewichte_dezimalstellen": 4,
+  "reife_einsatz_bis": "2026-10-20",
+  "reife_geprueft_bis": "2025-12-31",
+  "ridge_strafstaerken": [
+   0.3,
+   1.0,
+   3.0,
+   10.0,
+   30.0,
+   100.0
+  ],
+  "stichtagsschritt_tage": 14,
+  "wahl": "Lernen auf 2024, Validierung auf 2025 (Log-Loss auf 5 Dezimalstellen, erste kleinste Strafe bei Gleichstand)",
+  "ziel": "Beginn eines zusammengefassten Wirkstoff-Meldeintervalls nach Stichtag und bis Horizontende"
+ },
+ "meldezahl": {
+  "einheit": "zusammengefasster oesterreichischer BASG-Meldezeitraum des Wirkstoffs (ATC5), Intervalle wie fuer frueher_engpass",
+  "gezaehlt": "Zeitraeume mit Beginn vor dem Stichtag",
+  "quellen": "nur BASG-Meldeliste im Archivstand bis zum Ende des Stichtags; keine auslaendischen Daten",
+  "ueberbrueckung_regel": "beginnt ein Intervall hoechstens 28 Tage nach dem Ende des vorangehenden, zaehlt es mit diesem als ein Zeitraum",
+  "ueberbrueckung_tage": 28
+ },
+ "merkmale": {
+  "log_produktzahl": "natuerlicher Logarithmus der Produktzahl wie in produktzahl_v0",
+  "meldezahl": "Zahl frueherer oesterreichischer BASG-Meldezeitraeume des Wirkstoffs nach der Regel unter meldezahl"
+ },
+ "name": "meldezahl_groesse_v0",
+ "prospektiv": {
+  "gewichte": "gewichte",
+  "wahrscheinlichkeit_dezimalstellen": 5
+ },
+ "rolle": "S3, sekundaerer Vergleich fuer Wahrscheinlichkeiten und Rang",
+ "sha256": "f73ee1e29726d3dcbd03630c4238e864ee07f1a96813d164ba82c82804dd345d",
+ "status": "final"
+}

@@ -1,0 +1,675 @@
+{
+ "auszug": {
+  "dateien_unlesbar": "BASG- oder ASP-Datei, die fehlt, sich nicht entpacken lässt, deren SHA-256 vom Manifest abweicht oder die als ASP-Datei vom registrierten Leser nicht gelesen werden kann, bleibt außen vor und wird mit Grund aufgeführt",
+  "erster_auszugstag": "2027-02-28",
+  "formatwechsel": "nur Formatadapter; vor seiner Verwendung als eigener Nachtrag mit den SHA-256 der geänderten Dateien und dem Nachweis veröffentlicht, dass registrierter Code und Adapter auf dem letzten Auszug vor der Änderung als gekennzeichnete Probe mit denselben Argumenten dasselbe ergebnis_sha256 liefern; die Veröffentlichung nennt beide Werte; ohne diesen Nachweis gilt der Auszug als nicht verfügbar",
+  "go_no_go": "2027-04-30",
+  "label": "erfasster Beginn oder Datum des BASG-Stands der ersten Sichtung liegt in (Stichtag, Stichtag + Horizont]",
+  "nicht_verfuegbar": {
+   "ersatzauszug": "nur mit dem Nachweis des ursprünglichen Auszugstags und dessen veröffentlichter SHA-256 (--replacement-for, --sealed-sha256); dieselben Stichtage und genau die Tagesprotokolle des Nachweises, sonst Abbruch; Zweitablesung 60 Tage nach dem Ersatztag; kein weiterer Ersatz",
+   "ersatztermine": {
+    "2027-04-30": "2027-05-31",
+    "2027-08-31": "2027-09-30"
+   },
+   "nachweis": "der Lauf schreibt statt des Siegels (--seal) einen Nachweis mit Grund, Auszugstag, SHA-256 der ausgewählten Manifestzeilen und SHA-256 jeder verwendeten Protokolldatei; der Bericht nennt dessen SHA-256",
+   "regel": "kein vollständiger lesbarer BASG-Stand aus den sieben Kalendertagen bis einschließlich Auszugstag (für 2027-04-30: 2027-04-24 bis 2027-04-30); der Bericht meldet das"
+  },
+  "provenienz": [
+   "BASG-Snapshot-Kennung",
+   "SHA-256 der BASG-Originalbytes",
+   "letzter vollständiger BASG-Stand",
+   "Zahl der übernommenen BASG-Stände",
+   "ASP-Fassung",
+   "Git-Commit des verwendeten Quellstands",
+   "Git-Arbeitsbaumstatus (sauber, losgelöst)",
+   "SHA-256 der ausgewählten BASG- und ASP-Manifestzeilen",
+   "ausgeschlossene Dateien mit Grund",
+   "SHA-256 jeder verwendeten Protokolldatei (Siegel)"
+  ],
+  "reife": "Stichtag + Horizont <= Datum des letzten vollständigen lesbaren BASG-Stands",
+  "rhythmus": "letzter Kalendertag jedes Berichtsmonats, Europe/Vienna",
+  "sqlite_kopien": "optionale lesende Gegenprüfung der BASG-Stände, ASP-Fassung und Ergebnisdaten. Bei interner Ausgabe zusätzlich SHA-256 einer prüfbaren Kopie.",
+  "stand": "Neubau der Ergebnisdatenbank mit registriertem Quellstand aus BASG- und ASP-Originaldateien mit recorded_at bis zum Ende des Auszugstags in Europe/Vienna",
+  "stand_nach_auszugstag": "BASG-Stand mit Datum nach dem Auszugstag bleibt außen vor und wird mit Grund aufgeführt",
+  "teilstand": "unvollständig erfasster BASG-Stand (complete = 0) belegt nur das Vorhandensein von Meldungen; gibt es zum selben producedOn einen vollständigen Stand, bleibt der unvollständige außen vor",
+  "vorlauf_zusatz": "erster tatsaechlicher Archiveintrag eines BASG-Stands des zusammengefassten Wirkstoffereignisses, lokaler Tag",
+  "zweitablesung": {
+   "abstand_kalendertage": 60,
+   "ausgabe": [
+    "Kennzahlen",
+    "Bestehensstatus und Abweichung zur Erstablesung",
+    "Zahl der Wechsel 0 auf 1",
+    "Zahl der Wechsel 1 auf 0",
+    "Einordnung der Nebenvergleiche und Abweichung zur Erstablesung"
+   ],
+   "faelle": "versiegelte Fälle der Erstablesung mit ihren Vorhersagen; keine Tagesprotokolle neu gelesen",
+   "go_no_go": "2027-06-29",
+   "nicht_verfuegbar": "Zweitablesung entfällt; der Bericht nennt das",
+   "rolle": "Sensitivität. Die Erstablesung bestimmt die Entscheidung. Weicht der Bestehensstatus ab, gilt die Entscheidung als nicht robust gegen Nachmeldungen.",
+   "siegel": {
+    "datei": "gzip-komprimiertes JSON ohne Zeitstempel, sortierte Schlüssel (--seal); ein vorhandenes Siegel wird nie überschrieben",
+    "erstablesung_laedt_spaeteren_auszug": false,
+    "inhalt": [
+     "Quellstand",
+     "Herkunft des Auszugs",
+     "SHA-256 jeder verwendeten Protokolldatei",
+     "Stichtagsplan mit Gültigkeit und Gründen",
+     "Fälle je Horizont mit Label und Vorhersagen in der Verfahrensreihenfolge des Tagesprotokolls",
+     "nachberechnete Werte von S1 bis S3",
+     "vollständiges Ergebnis der Erstablesung"
+    ],
+    "veroeffentlichung": "SHA-256 des Siegels im Bericht der Erstablesung, vor der Zweitablesung veröffentlicht",
+    "zweitablesung": "prüft das Siegel gegen die veröffentlichte SHA-256 (--reread, --sealed-sha256) und baut nur den späteren Auszug auf"
+   }
+  }
+ },
+ "beste_menge": {
+  "intern": "alle fünf registrierten Verfahren",
+  "oeffentlich": [
+   "z3_v0",
+   "stufen_v0",
+   "z3_v0_ohne_ausland"
+  ]
+ },
+ "dateien": {
+  "analysis/nachtrag_v012/NACHTRAG.md": {
+   "datei_sha256": "2c1963273da0ccee51eef16be2dec0a23bdf5a156015f3079ae00f92dff987bd"
+  },
+  "analysis/nachtrag_v012/README.md": {
+   "datei_sha256": "ea6f1d0c74f17098024aa28baa9e9eea51055c73631b714f3eee0407e60bf4b2"
+  },
+  "analysis/nachtrag_v012/auswertung.py": {
+   "datei_sha256": "d3aeb42d70fa52221c4104ecca80deb52639718d4090b2fff3043be38f827b27"
+  },
+  "analysis/nachtrag_v012/groesse_vorgeschichte_v0.json": {
+   "datei_sha256": "7c53542e3f230110fad4e6f02d8ee45a896ecfea1c863a6fcb0572ee60162eca",
+   "json_sha256": "c384a0da5f712332277d2551c1474fbcfb9104c34e23d33d1ff07f3a62b405b6"
+  },
+  "analysis/nachtrag_v012/meldezahl_groesse_v0.json": {
+   "datei_sha256": "ccc011b6d174b72b33d7505ad1468055adadbec9acdde6f70345808808b926dc",
+   "json_sha256": "f73ee1e29726d3dcbd03630c4238e864ee07f1a96813d164ba82c82804dd345d"
+  },
+  "analysis/nachtrag_v012/produktzahl_v0.json": {
+   "datei_sha256": "816bb472f0a9b09d250f97ca0290392e525dee1ad3c6a53b91c03245081bbdfa",
+   "json_sha256": "2e1824e2485075652b3c1d3ad563030615dc4993e3355d1b7cd7bdecedae6ee5"
+  },
+  "analysis/nachtrag_v012/pruefen.py": {
+   "datei_sha256": "1c4cc6facc4af53c28afd6fc09a1e41e35d5c08857fd19def1b552f26ef39d01"
+  },
+  "analysis/nachtrag_v012/rueckblick.py": {
+   "datei_sha256": "dc482c8884adb6da8e5a2d82fc6b13806ff6c02c46feed93934efb4c4a44c771"
+  },
+  "analysis/nachtrag_v012/test_auswertung.py": {
+   "datei_sha256": "afcb1070f765aa25a75adc1f16b08f67b5fb136c5ea4350469793bdbf7049a85"
+  },
+  "models/pruefplan.json": {
+   "datei_sha256": "6539b06cb88d60461d39563e2332d59043534ac839e79a8a24020913774ca0a3",
+   "json_sha256": "35a230a0a9bd8da4810849d5599442d33bb44769431bfc29be093b8fd6974479"
+  },
+  "models/stufen_v0.json": {
+   "datei_sha256": "224c91623f329e4a8d84e540521d329bfd208cb08e5438ee886b0a22661f0a9f",
+   "json_sha256": "e9cd505816e6984b6227d193c98e1f7ef56fb1c40cccccb0ca27d978aee1b126"
+  },
+  "models/z3_v0.json": {
+   "datei_sha256": "0c23d9029e35a743def38a27db81a774303e5c0c860e89400ea7712c0d6d2b44",
+   "json_sha256": "4041b80cd0b532356d66db7e838b9ab7d10bc2a423912a849338eef46a5f666a"
+  },
+  "models/z3_v0_ohne_ausland.json": {
+   "datei_sha256": "598f01e9aa88d672970d04ccafc1a1d52149807f9cd56efecafbc2948f8372a3",
+   "json_sha256": "2b9b4ffdb3ce545ebb193b81a50f4060df3cf61ffc3bfb3453c7a96e7a0c9cb7"
+  }
+ },
+ "geltung": [
+  "analysis/nachtrag_v012/NACHTRAG.md",
+  "analysis/nachtrag_v012/nachtrag_v0_1_2.json"
+ ],
+ "hashverfahren": {
+  "archivdateien_sha256": "Zeilen '<SHA-256 der gespeicherten Datei>  <Pfad>' mit LF in Pfadreihenfolge hashen (Format von sha256sum)",
+  "datei_sha256": "alle rohen Dateibytes hashen",
+  "ergebnis_sha256": "Block horizonte der Ausgabe als JSON mit sortierten Schlüsseln hashen",
+  "json_sha256": "oberste Hashzeile und ggf. Trennkomma entfernen, dann abschliessendes LF entfernen und Restbytes hashen",
+  "manifest_sha256": "ausgewählte Manifestzeilen (Auswertung: BASG und ASP; Rückblick: ASP, EKO und MIA) in ursprünglicher Reihenfolge einschließlich vorhandener Zeilenenden hashen",
+  "nachweis_sha256": "rohe Bytes der gzip-Datei des Nachweises der Nichtverfügbarkeit hashen",
+  "siegel_sha256": "rohe Bytes der gzip-Datei des Siegels hashen"
+ },
+ "hauptablesung_nebenvergleiche": {
+  "abhaengigkeit": "überlappende 56-Tage-Fenster bei 14 Tagen Abstand: ein Ereignisdatum macht höchstens vier Stichtage positiv, Beginn und erste Sichtung derselben Meldung zusammen bis zu acht; keines der beiden Intervalle bildet das vollständig ab",
+  "auszugstag": "2027-08-31",
+  "daneben": "registriertes Intervall über Wirkstoffe wie im April",
+  "entscheidende_ablesung": "erste",
+  "erstsichtung_explorativ": {
+   "ausgabe": "Differenzen und Zweiweg-Intervalle",
+   "einordnung": "nur bei derselben Mindestzahl gültiger Stichtage wie die Nebenvergleiche desselben Berichts, sonst nur beschreibend",
+   "faelle": "dieselben wie in der Hauptablesung",
+   "label": "positiv nur, wenn eine BASG-Meldung des Wirkstoffs im Fenster erstmals im BASG-Stand gesichtet wurde; rückdatierter Beginn allein zählt nicht",
+   "rolle": "explorativ, ohne Einfluss auf eine Entscheidung"
+  },
+  "erwartete_praezision_2026": {
+   "brier_mittlere_halbe_breite": {
+    "groesse_vorgeschichte_v0": 0.00043,
+    "meldezahl_groesse_v0": 0.0005,
+    "z3_v0_ohne_ausland": 0.00038
+   },
+   "grundlage": "vier Folgen aus 14 aufeinanderfolgenden der 17 Stichtage von 2026, Zweiweg-Intervall mit 2.000 Ziehungen, mittlere halbe Breite",
+   "top50_mittlere_halbe_breite_prozentpunkte": {
+    "groesse_vorgeschichte_v0": 4.9,
+    "meldezahl_groesse_v0": 5.23,
+    "produktzahl_v0": 4.83,
+    "z3_v0_ohne_ausland": 4.51
+   }
+  },
+  "faelle": "wie im April",
+  "horizont": 56,
+  "lesart": {
+   "brier": "gleiche Einteilung mit umgekehrtem Vorzeichen (kleiner ist besser)",
+   "intervall_enthaelt_null": "kein Unterschied belegt; nicht schlüssig, unabhängig von Punktschätzern und Bestehensregel",
+   "obere_grenze_unter_null": "Vergleich vorn",
+   "untere_grenze_ueber_null": "z3_v0 vorn"
+  },
+  "lesart_intervall": {
+   "art": "nominales, gepaartes 95-%-Zweiweg-Intervall über Wirkstoffe und Stichtage, mit überlappenden Stichtagen",
+   "grenzen": "251. und 9.750. sortierte Differenz (1-basiert), zwölf Nachkommastellen",
+   "leere_stichproben": "aus demselben Zufallsstrom neu ziehen, bis 10.000 gültige Stichproben vorliegen; Zahl der Versuche unbegrenzt, jede Einordnung beruht auf genau 10.000 gültigen Stichproben",
+   "resampling": "je Stichprobe zuerst so viele Wirkstoffe wie verschiedene Wirkstoffe im Vergleich, dann so viele Stichtage wie Stichtage im Vergleich, jeweils mit choice und Zurücklegen aus der sortierten Liste. Jeder Fall zählt mit dem Produkt der Häufigkeiten. Top 50 je gezogenem Stichtag unter den gezogenen Wirkstoffen neu bestimmt; ein mehrfach gezogener Stichtag zählt entsprechend oft.",
+   "ziehungen": 10000,
+   "zufall": "Python random.Random mit Seed 7"
+  },
+  "masse": {
+   "brier": "Brier-Score z3_v0 minus Vergleich, für S2, S3 und z3_v0_ohne_ausland",
+   "top50": "Trefferquote z3_v0 minus Vergleich"
+  },
+  "mindestverbesserung": "keine vorab festgelegt, da kein mit der Nutzerschaft abgestimmter Schwellenwert existiert",
+  "stichtage": {
+   "anzahl": 14,
+   "bis": "2027-07-02",
+   "mindestens_gueltig_fuer_einordnung": 12,
+   "von": "2027-01-01"
+  },
+  "vergleiche": [
+   "produktzahl_v0",
+   "groesse_vorgeschichte_v0",
+   "meldezahl_groesse_v0",
+   "z3_v0_ohne_ausland"
+  ],
+  "website": {
+   "ausgabe": "je Vergleich die zutreffenden Aussagen mit Datum, Trefferquoten beider Verfahren, bei Vergleichen mit Wahrscheinlichkeiten auch deren Brier-Scores, beide Intervalle und die Zahl der Stichtage; die Aussagen vom April bleiben mit Datum neben denen vom August sichtbar",
+   "brier": {
+    "intervall_enthaelt_null": "Bei der Genauigkeit der Wahrscheinlichkeiten ist bis August 2027 kein Unterschied zwischen z3_v0 und dem Vergleich belegt. Das ist kein Nachweis der Gleichwertigkeit.",
+    "obere_grenze_unter_null": "Im Prüfzeitraum bis August 2027 lagen die Wahrscheinlichkeiten von z3_v0 näher an den eingetretenen Meldungen als die des Vergleichs.",
+    "untere_grenze_ueber_null": "Im Prüfzeitraum bis August 2027 lagen die Wahrscheinlichkeiten des Vergleichs näher an den eingetretenen Meldungen als die von z3_v0."
+   },
+   "brier_nur_fuer": [
+    "groesse_vorgeschichte_v0",
+    "meldezahl_groesse_v0",
+    "z3_v0_ohne_ausland"
+   ],
+   "intervall": "Zweiweg-Intervall",
+   "kein_auswertbarer_stichtag": "wie im April",
+   "lesart": "erste Zweiweg-Einordnung, mit Datum 2027-08-31",
+   "top50": {
+    "intervall_enthaelt_null": "An der Spitze ist bis August 2027 kein Unterschied zwischen z3_v0 und dem Vergleich belegt. Das ist kein Nachweis der Gleichwertigkeit.",
+    "obere_grenze_unter_null": "Im Prüfzeitraum bis August 2027 hatte der Vergleich mehr Treffer als z3_v0.",
+    "untere_grenze_ueber_null": "Im Prüfzeitraum bis August 2027 hatte z3_v0 unter den 50 höchsten Wirkstoffen mehr Treffer als der Vergleich."
+   },
+   "zu_wenige_stichtage": "wie im April"
+  },
+  "zweitablesung": "2027-10-30"
+ },
+ "hauptvergleich": {
+  "bestanden": "Brier-Score niedriger und Trefferquote der 50 höchsten Wirkstoffe je Stichtag höher als bei stufen_v0 (Punktschätzer, 8 Wochen); 95-%-Intervalle über Wirkstoffe werden berichtet",
+  "gegen": "stufen_v0",
+  "horizont": 56,
+  "k": 50,
+  "modell": "z3_v0",
+  "rundung": {
+   "brier": 5,
+   "hinweis": "ein ungerundeter Vorteil kann nach Rundung zum Gleichstand werden und die Bestehensregel verfehlen",
+   "regel": "Rundung vor dem Vergleich; Gleichstand nach Rundung zählt nicht als besser",
+   "top50_quote": 4
+  }
+ },
+ "hauptvorhersagen": "Tagesprotokoll mit dem registrierten Pruefplan-Hash",
+ "interpretation": {
+  "bestehen": "Projektentscheidung ueber die Rangliste",
+  "entscheidende_ablesung": "erste",
+  "kalibrierung_wahrscheinlichkeitsverfahren": [
+   "O/E (beobachtet zu erwartet)",
+   "Kalibrierungsabschnitt bei festgehaltener Steigung 1",
+   "Steigung mit freiem Achsenabschnitt"
+  ],
+  "nebenkennzahlen": "nicht berechenbar (z. B. AUC ohne positive Fälle, nicht konvergierende Kalibrierung): 'nicht verfügbar'. Bricht der eingefrorene Bewerter an einer Nebenkennzahl ab, berichtet die Nachtragsauswertung die registrierten Kriterien nach denselben Regeln mit identischer Rundung.",
+  "nur_brier_besser": "geringerer quadrierter Wahrscheinlichkeitsfehler bei verfehlter Bestehensregel",
+  "nur_top50_besser": "hoeherer Ertrag an der Spitze bei verfehlter Bestehensregel",
+  "operative_entscheidung": "Bestehen gegen stufen_v0 zum 2027-04-30 bleibt unverändert die operative Projektentscheidung. Ein Bestehen zeigt, dass z3_v0 besser reiht als die Stufenregel nach der Zahl ausländischer Meldelisten; welche Merkmale das bewirken, kann dieser Vergleich nicht trennen.",
+  "website": {
+   "ablesung": "erste",
+   "ausgabe": "je Vergleich genau eine Lesart, beide Trefferquoten, das Intervall und die Zahl der gemeinsamen Stichtage",
+   "auszugstag": "2027-04-30",
+   "horizont": 56,
+   "intervall_enthaelt_null": "An der Spitze ist kein Unterschied zwischen z3_v0 und dem Vergleich belegt. Das ist kein Nachweis der Gleichwertigkeit.",
+   "kein_auswertbarer_stichtag": "Kein gemeinsamer Stichtag auswertbar.",
+   "lesart": "erste Einordnung über das Wirkstoffintervall, mit Datum 2027-04-30",
+   "mass": "Top-50-Trefferquote z3_v0 minus jeweiliger Vergleich, gepaartes 95-%-Intervall",
+   "nur_top50": "im April keine Brier-Aussagen",
+   "obere_grenze_unter_null": "Im Prüfzeitraum hatte der Vergleich mehr Treffer als z3_v0.",
+   "untere_grenze_ueber_null": "Im Prüfzeitraum hatte z3_v0 unter den 50 höchsten Wirkstoffen mehr Treffer als der Vergleich.",
+   "vergleichsnamen": {
+    "groesse_vorgeschichte_v0": "Produktzahl und Meldevorgeschichte (S2)",
+    "meldezahl_groesse_v0": "Produktzahl und Zahl früherer Meldungen (S3)",
+    "produktzahl_v0": "Produktzahl (S1)",
+    "z3_v0_ohne_ausland": "dasselbe Modell ohne Auslandsmeldungen"
+   },
+   "zu_wenige_stichtage": "Zu wenige gültige Stichtage für eine Einordnung. Die Werte werden nur beschreibend berichtet."
+  }
+ },
+ "nebenvergleiche": {
+  "ausnahme_nur_fuer": [
+   "produktzahl_v0",
+   "groesse_vorgeschichte_v0",
+   "meldezahl_groesse_v0"
+  ],
+  "berechnung": "S1 bis S3 je Stichtag aus den bis zum Ende des Stichtags in Europe/Vienna im Manifest verzeichneten BASG- und ASP-Originaldateien. z3_v0_ohne_ausland aus dem registrierten Tagesprotokoll.",
+  "faelle": "gültige Stichtage des Stichtagsplans; fehlende Stichtage je Vergleich mit Grund",
+  "herkunft_s1_s2": {
+   "auswahl": "nach interner, mit KI-Modellen durchgeführter Überprüfung auf den Testdaten 2026",
+   "festgelegt_am": "2026-12-05",
+   "lesart": "ähnliche Trefferquoten im Rückblick belegen keinen Gleichstand",
+   "s1_top50_differenz_prozentpunkte_rueckblick": {
+    "historisch_2000_ziehungen_seed_20261205": [
+     -3.9,
+     3.2
+    ],
+    "registriert_10000_ziehungen_seed_7": [
+     -4.1,
+     3.2
+    ]
+   },
+   "top50_2026": {
+    "groesse_vorgeschichte_v0": 0.208,
+    "produktzahl_v0": 0.206,
+    "z3_v0": 0.201
+   }
+  },
+  "herkunft_s3": {
+   "auswahl": "nach weiterer interner, mit KI-Modellen durchgeführter Überprüfung auf den Testdaten 2026",
+   "festgelegt_am": "2026-12-06",
+   "ueberpruefung_2026": {
+    "bestehensregel_fenster_fuenf_stichtage": {
+     "bestanden_gegen_meldezahl_und_produktzahl": 0,
+     "bestanden_gegen_stufen_v0": 13,
+     "fenster": 13
+    },
+    "brier": {
+     "meldezahl_und_produktzahl": 0.02731,
+     "z3_v0": 0.02755
+    },
+    "modell": "Zahl früherer österreichischer Meldungen und ln(Produktzahl), gelernt 2024-2025, ohne Überbrückung",
+    "top50": {
+     "meldezahl_und_produktzahl": 0.234,
+     "z3_v0": 0.201
+    }
+   }
+  },
+  "ki95": {
+   "art": "nominale, gepaarte 95-%-Intervalle mit überlappenden Stichtagen",
+   "brier": "z3_v0 minus S2, S3 bzw. z3_v0_ohne_ausland",
+   "brier_grenzen": "13. und 487. sortierte Differenz (1-basiert), zwölf Nachkommastellen",
+   "brier_ziehungen": 500,
+   "horizont": 56,
+   "resampling": "gepaarte Stichproben mit Zurücklegen über ganze Wirkstoffe aus der sortierten Wirkstoffliste. Je Stichprobe so viele Ziehungen wie verschiedene Wirkstoffe und Neuberechnung der Top 50 je Stichtag.",
+   "top50": "z3_v0 minus jeweiliger Vergleich",
+   "top50_grenzen": "251. und 9.750. sortierte Differenz (1-basiert), zwölf Nachkommastellen",
+   "top50_ziehungen": 10000,
+   "zufall": "Python random.Random mit Seed 7",
+   "zweiweg_daneben": "Zweiweg-Intervall der Hauptablesung wird daneben berichtet und ändert die Aussagen vom April nicht"
+  },
+  "rolle_s1_bis_s3": "sekundär, ohne Einfluss auf die Bestehensregel",
+  "s1_bis_s3_fehlend": "S1 bis S3 fallen je Stichtag ohne BASG-Stand vom selben Tag oder bei abweichenden Wirkstoffmengen (in mindestens einer Richtung) aus",
+  "s3_gewichte": {
+   "eingesetzt": "gewichte: wie S2 und z3_v0 mit derselben Strafe auf allen bis 2026-10-20 reifen Fällen neu geschätzt, ohne Daten ab 2027",
+   "geprueft": "gewichte_geprueft: Stichtage ab 2024-01-01 mit Horizontende bis 2025-12-31",
+   "strafe": "Raster 0,3 bis 100 unverändert wie für z3_v0 registriert; gewählt 30 (28 Tage) und 100 (56 und 84 Tage, Rand des Rasters)"
+  },
+  "s3_meldezahl": {
+   "drift_je_100_tage": {
+    "2024_2025": {
+     "bis": "2025-12-31",
+     "meldezeitraeume": 66.1,
+     "mit_ueberbrueckung": 63.2,
+     "von": "2024-01-01"
+    },
+    "taegliches_archiv": {
+     "bis": "2026-12-04",
+     "meldezeitraeume": 136.7,
+     "mit_ueberbrueckung": 95.9,
+     "von": "2026-10-17"
+    }
+   },
+   "einheit": "zusammengefasste BASG-Meldezeiträume wie für frueher_engpass, vom erfassten Beginn bis end_upper (aktive Meldung: Datum des letzten BASG-Stands)",
+   "ueberbrueckung_regel": "nur Zeiträume mit Beginn strikt vor dem Stichtag; nach Beginn sortiert; ein Zeitraum gehört zur laufenden Gruppe, wenn (Beginn - Ende der Gruppe).days <= 28; Ende der Gruppe = laufendes Maximum der Enden (Ketten); sonst neue Gruppe; Meldezahl = Zahl der Gruppen",
+   "ueberbrueckung_tage": 28,
+   "vorbehalt": "Die Meldezahl kann 2027 schneller wachsen als in den Lerndaten; S3 kann dann vor allem bei Wirkstoffen mit häufigen kurzen Meldungen höhere Wahrscheinlichkeiten und eine andere Rangfolge liefern."
+  },
+  "top_k": [
+   25,
+   50,
+   100
+  ],
+  "top_k_gleichstand": "gleiche anteilige Plaetze am Grenzrang",
+  "verfahren": [
+   "produktzahl_v0",
+   "groesse_vorgeschichte_v0",
+   "meldezahl_groesse_v0",
+   "z3_v0_ohne_ausland"
+  ],
+  "vergleich_mit": "z3_v0"
+ },
+ "probe_auswertung": {
+  "arbeitsbaum": {
+   "analysis/nachtrag_v012": "unversionierte Nachtragsdateien",
+   "src": "sauber"
+  },
+  "auswertbar_28_tage": {
+   "faelle": 2754,
+   "positive": 91,
+   "stichtage": [
+    "2026-10-21",
+    "2026-11-04"
+   ]
+  },
+  "auszugstag": "2026-12-04",
+  "nur_im_protokoll": 0,
+  "nur_in_rekonstruktion": 0,
+  "protokolltage": 45,
+  "protokollzeilen": 62131,
+  "registrierter_block_gleich_stockout_bewertung": true,
+  "rekonstruierte_zeilen": 62131,
+  "siegel_und_zweitablesung": {
+   "datum": "2026-12-06",
+   "einzelner_protokollleser_gleich_registriertem_leser_tage": 45,
+   "ersatzbewerter_gleich_eingefrorenem_bewerter": true,
+   "erstablesung": "2026-12-03",
+   "faelle_28_tage": 2754,
+   "falsche_siegel_sha256_abgewiesen": true,
+   "ohne_positive_faelle": "eingefrorener Bewerter bricht an der AUC ab; registrierte Kriterien berichtet",
+   "protokolldateien_im_siegel": 44,
+   "registrierter_block_unveraendert": true,
+   "von_0_auf_1": 2,
+   "von_1_auf_0": 0,
+   "zweitablesung": "2026-12-04",
+   "zweitablesung_liest_protokolle": false
+  },
+  "simulierte_protokolle_56_tage": {
+   "faelle": 28841,
+   "s1_s2_auswertbare_stichtage": 0,
+   "stichtage": 21
+  },
+  "tage_mit_exakter_wirkstoffmenge": 45,
+  "von": "2026-10-21",
+  "wiederholung": {
+   "nach_ablauf_des": "2026-12-16",
+   "vor": "Zenodo-Upload",
+   "zulaessige_aenderungen": "nur Fehlerkorrekturen bei der Umsetzung der festgelegten Auswertungsregeln"
+  },
+  "wiederholung_mit_s3": {
+   "auszugstag": "2026-12-04",
+   "datum": "2026-12-06",
+   "meldezahl_mittel": {
+    "2026-10-21": 0.5244,
+    "2026-12-04": 0.5712
+   },
+   "nur_im_protokoll": 0,
+   "nur_in_rekonstruktion": 0,
+   "protokolltage": 45,
+   "protokollzeilen": 62131,
+   "registrierter_block_unveraendert": true,
+   "tage_meldezahl_passt_zu_frueher_engpass": 45,
+   "tage_mit_exakter_wirkstoffmenge": 45,
+   "zweiweg_und_erstsichtung_geprueft": {
+    "labels_28_tage": {
+     "faelle": 2754,
+     "positive": 91,
+     "positive_erstsichtung": 79,
+     "stichtage": 2,
+     "verfahren": "S1 bis S3"
+    },
+    "simulierte_56_tage": "z3_v0_ohne_ausland"
+   }
+  },
+  "zweitablesung": {
+   "erstablesung": "2026-12-03",
+   "horizont": 28,
+   "von_0_auf_1": 2,
+   "von_1_auf_0": 0,
+   "zweitablesung": "2026-12-04"
+  }
+ },
+ "probelauf": {
+  "bis": "2026-12-04",
+  "entscheidung_fenstertage": 112,
+  "ereignisse": 63,
+  "ereignisse_schaetzung": 160.4,
+  "ergebnisfenster_entscheidung": [
+   "2027-01-02",
+   "2027-04-23"
+  ],
+  "hauptablesung": {
+   "ereignisse_schaetzung": 340.8,
+   "ergebnisfenster": [
+    "2027-01-02",
+    "2027-08-27"
+   ],
+   "fenstertage": 238,
+   "stichtage": 14,
+   "zaehlunsicherheit_ki95_poisson": [
+    261.9,
+    436.0
+   ]
+  },
+  "je_tag": 1.432,
+  "reife_56_tage_stichtage_maximal": 5,
+  "rueckdatierung": {
+   "bis": "2026-12-04",
+   "max_tage": 66,
+   "mehr_als_14_tage": 19,
+   "mehr_als_7_tage": 38,
+   "packungsepisoden_mit_atc5": 211,
+   "von": "2026-10-18"
+  },
+  "tage": 44,
+  "vollstaendige_archivtage": 44,
+  "von": "2026-10-22",
+  "zaehlunsicherheit_ki95_poisson": [
+   123.2,
+   205.2
+  ]
+ },
+ "quellcode": {
+  "ausfuehrung": "jede Ablesung (Erst- und Zweitablesung 2027-04-30, 2027-06-29, 2027-08-31, 2027-10-30 und die Ersatztermine) aus einem sauberen, losgelösten Git-Arbeitsbaum beim vollständigen Freigabe-Commit des Zenodo-Eintrags, nie aus dem laufenden Arbeitsbaum; absolute Pfade für Archiv, Siegel und Nachweis; --source-commit nennt den Commit und wird mit git HEAD verglichen; Quellcode relativ zum Skript geladen; pruefen.py im selben Arbeitsbaum; gekennzeichnete Proben verlangen nur den passenden HEAD",
+  "basis_commit": "08f3e056c92e1bacae0fe5eec8e24c85f6b45516",
+  "bericht": "jeder Bericht nennt den Commit, aus dem er entstand; pruefen.py und auswertung.py berechnen die Importmenge und brechen ab, wenn sie von den festgelegten Dateien abweicht oder eine Datei eine andere SHA-256 hat",
+  "dateien": {
+   "src/stockout_at/__init__.py": "b1543d01e60b6b87b24ca83ed4267aeb56d95867696afbe14fe676bdb59f08bf",
+   "src/stockout_at/archive.py": "6b4e2e01d70aa31aeb41069f727b39b0061673b3db022a5c73940194c2ec64a8",
+   "src/stockout_at/asp.py": "1ccb3d5e274aa02bafa9a9d6608ed7c4991c22bb0703b26fae977ab02516de59",
+   "src/stockout_at/basg.py": "5ee2fb0d3eee691cb4d6f65acfd491b8b87e3cbde60bb3eae48013447f255d1a",
+   "src/stockout_at/build.py": "a49e95702646a6a12d337c4b11068cbc55c8087a3933015cab90b6ac2950d960",
+   "src/stockout_at/eko.py": "ee1e47a3bdc45e0c170b30f348732f5b318369e5f20c6da557a2c8b6222d7914",
+   "src/stockout_at/episodes.py": "2379cacd06fb3542838857f1b47ae92274a5147e2537b231ccedc70d423f1be6",
+   "src/stockout_at/foreign.py": "72cbb857f0965e5afd7bdf6dea9e0aa665cbdf3590a259d5b659a738961a4e6f",
+   "src/stockout_at/gmp.py": "70dedaf285910841b5a101ca31398e5c846d39d5fc0cc339b20c24353c039b6d",
+   "src/stockout_at/modell.py": "b2a153c5c4c65c612806feaadfdb8d7de53ddcec84b3d54f32c43fa025719c6f",
+   "src/stockout_at/registers.py": "73f1b3f634bef685f9a89a2b90ee9a0c985eeeb01979850e2f69d5efd8250ea2",
+   "src/stockout_at/rueckblick.py": "eab546386eacf0140b9be19ef2d89412992117a6a5d8f88ee502f0b451df738f",
+   "src/stockout_at/schaerfe.py": "67e1ab96ddca820d9b2e602f37dce2a6587241d75e379cfea8504aea2b260d77",
+   "src/stockout_at/substances.py": "ee0b75479c4c741326e73610a75b76bfd3d30b15a0a1b7f9dd1d29f562b35109",
+   "src/stockout_at/vorlauf.py": "e5f139ec597a75dc2cd7ae754fac5b48149e195968ff9c3f89a14e3977fa7827"
+  },
+  "dateistand": "SHA-256 der vor der Registrierung geprüften Dateifassungen nach der Eingangskorrektur vom 14. Dezember 2026",
+  "freigabe_commit": "im Zenodo-Eintrag genannt; der Nachtrag gehört selbst zu diesem Commit und legt deshalb die Datei-SHA-256 fest",
+  "importmenge": "Dateien unter src/stockout_at/, die auswertung.py, pruefen.py und rueckblick.py unmittelbar oder über andere Module importieren, auch innerhalb von Funktionen; berechnet von pruefen.py aus den Import-Anweisungen",
+  "oeffentliche_fassung": {
+   "folge": "public.patch ändert 6 der 15 Dateien; die SHA-256 gelten für den privaten Freigabe-Commit; am öffentlichen Tag lassen sich die übrigen 9 Dateien und die Dateien des Nachtrags prüfen",
+   "geaenderte_dateien": {
+    "src/stockout_at/archive.py": "Abrufkennung ohne private Kontaktadresse; Abrufdefinitionen und Hinweise für Quellen, die nur privat abgerufen werden, entfernt; interne Verweise",
+    "src/stockout_at/eko.py": "Abrufkennung ohne private Kontaktadresse; Hinweis auf eine Abrufentscheidung des Eigentümers entfernt",
+    "src/stockout_at/episodes.py": "Verweis auf ein nicht veröffentlichtes Dokument im Docstring entfernt",
+    "src/stockout_at/modell.py": "Verweis auf ein nicht veröffentlichtes Analyseskript im Docstring entfernt",
+    "src/stockout_at/registers.py": "Abrufkennung ohne private Kontaktadresse; Hinweis auf eine Abrufentscheidung des Eigentümers entfernt",
+    "src/stockout_at/rueckblick.py": "Verweis auf einen nicht veröffentlichten Bericht im Docstring entfernt"
+   }
+  }
+ },
+ "registrierung_vor": "2027-01-01",
+ "rueckblick": {
+  "archivdateien": {
+   "anzahl": 335,
+   "pruefung": "rueckblick.py gibt die SHA-256 jeder gelesenen Archivdatei aus und bricht bei abweichender Listen-SHA-256 ab",
+   "quellen": [
+    "asp",
+    "eko",
+    "mia_verl"
+   ],
+   "sha256": "625f0ece8068d5dc6c1a17d15a7a6be5f678339203ecb8c1a19074c2c7fd9097"
+  },
+  "basg_stand": "2026-12-04T02:00:12",
+  "berichteter_modus": "archiviert",
+  "datenbank": {
+   "pfad": "paper/_daten/stockout_2026-12-04.sqlite",
+   "pruefung": "rueckblick.py bricht bei abweichender SHA-256 ab",
+   "sha256": "a80bce6987e4b859371af1405194a0ec9ca66b72d1c1b5479e01b5e6622e89d5"
+  },
+  "horizont": 56,
+  "intervalle": {
+   "registriert_nachgerechnet": "Top 50 mit 10.000, Brier mit 500 Ziehungen wie die registrierten Intervalle",
+   "resampling": [
+    "ganze Wirkstoffe",
+    "zirkulaere Bloecke von vier Stichtagen"
+   ],
+   "seed": 20261205,
+   "ziehungen_je_verfahren": 2000,
+   "zweiweg": {
+    "ziehungen": 2000,
+    "zufall": "Python random.Random mit Seed 7"
+   }
+  },
+  "manifest": {
+   "auswahl": "ASP-, EKO- und MIA-Manifestzeilen mit recorded_at bis Ende 2026-12-04 Europe/Vienna",
+   "pruefung": "rueckblick.py bricht bei abweichender SHA-256 ab; erfasst Erfassungsdaten, Reihenfolge und übrige Metadaten",
+   "sha256": "b88157d54f96ed7c3e2f20f3453cf0f70f37da222811d6ebb2dba8c596239e4e",
+   "zeilen": 451
+  },
+  "modi": [
+   "archiviert",
+   "zeitpunktgenau fuer BASG und ASP"
+  ],
+  "s3": {
+   "auc": 0.8141,
+   "brier": 0.02734,
+   "gewichte": "gewichte_geprueft (2024-2025)",
+   "top50": 0.2391,
+   "z3_v0_minus_s3": {
+    "brier_differenz": 0.000205,
+    "brier_ki95_wirkstoffe_registriert": [
+     -0.000171,
+     0.000514
+    ],
+    "brier_ki95_zweiweg": [
+     -0.00025,
+     0.000692
+    ],
+    "top50_differenz": -0.037885,
+    "top50_ki95_wirkstoffe_registriert": [
+     -0.076863,
+     -0.000448
+    ],
+    "top50_ki95_zweiweg": [
+     -0.08902,
+     0.006275
+    ]
+   }
+  },
+  "stichtage": [
+   "2026-01-12",
+   "2026-01-26",
+   "2026-02-09",
+   "2026-02-23",
+   "2026-03-09",
+   "2026-03-23",
+   "2026-04-06",
+   "2026-04-20",
+   "2026-05-04",
+   "2026-05-18",
+   "2026-06-01",
+   "2026-06-15",
+   "2026-06-29",
+   "2026-07-13",
+   "2026-07-27",
+   "2026-08-10",
+   "2026-08-24"
+  ]
+ },
+ "sha256": "2f1ade03750f62a4ed0d767f01e78313e90d5b75b5197792c757ca5883fc28e8",
+ "status": "final",
+ "stichtagsplan": {
+  "56_tage": {
+   "2027-04-30": {
+    "anzahl": 5,
+    "bis": "2027-02-26",
+    "von": "2027-01-01"
+   },
+   "2027-08-31": {
+    "anzahl": 14,
+    "bis": "2027-07-02",
+    "von": "2027-01-01"
+   }
+  },
+  "abstand_tage": 14,
+  "beginn": "2027-01-01",
+  "bestehensregel": "alle gültigen Stichtage, wie registriert",
+  "einordnung_nebenvergleiche": {
+   "2027-04-30": {
+    "mindestens_gueltig": 4,
+    "von": 5
+   },
+   "2027-08-31": {
+    "mindestens_gueltig": 12,
+    "von": 14
+   },
+   "andere_berichte_und_proben": "alle Stichtage des Plans gültig",
+   "sonst": "nur beschreibend, keine Einordnung"
+  },
+  "fehlende_stichtage": "je Vergleich mit Grund berichtet",
+  "gueltig_registriert": [
+   "Protokolldatei vorhanden",
+   "als gzip-CSV lesbar",
+   "Spalten atc5, stufe, pruefplan und Vorhersagen aller fünf registrierten Verfahren für 28, 56 und 84 Tage",
+   "mindestens eine Zeile mit registriertem Prüfplan-Hash",
+   "Horizont im letzten vollständigen BASG-Stand abgelaufen"
+  ],
+  "gueltig_s1_bis_s3": "zusätzlich gelungene Nachrechnung (BASG-Stand vom Stichtag, ASP-Fassung vor dem Stichtag, exakt gleiche Wirkstoffmenge)",
+  "gueltig_z3_v0_ohne_ausland": "wie registrierte Verfahren",
+  "plan": "je Horizont alle Stichtage mit Stichtag + Horizont <= ursprünglicher Auszugstag"
+ },
+ "urspruenglicher_pruefplan_sha256": "35a230a0a9bd8da4810849d5599442d33bb44769431bfc29be093b8fd6974479",
+ "version": "v0.1.2",
+ "vorlauf_sensitivitaet": "Für beide Bezugstage endet die zusammenhängende Top-50-Serie am letzten beobachteten Tag einschließlich dieses Tages. Dauer und Abstand zum Bezugstag getrennt berichten. Der registrierte Wert bleibt bestehen.",
+ "zeitpunktdiagnose": {
+  "gruppierung": "Wirkstoff",
+  "horizont": 56,
+  "ki95": {
+   "resampling": "ganze Wirkstoffe",
+   "seed": 20261205,
+   "ziehungen": 2000,
+   "zufall": "Python random.Random mit Seed 20261205"
+  },
+  "paare": "alle positiven gegen alle negativen auswertbaren Stichtage desselben Wirkstoffs",
+  "rolle": "explorativ",
+  "verfahren": "nur Verfahren mit Wahrscheinlichkeiten (nicht S1)",
+  "wertung": {
+   "gleichstand": 0.5,
+   "positiver_stichtag_hoeher": 1,
+   "positiver_stichtag_niedriger": 0
+  }
+ }
+}

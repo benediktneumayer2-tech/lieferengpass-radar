@@ -112,5 +112,5 @@ def test_project_overview_keeps_f08_and_bench(built):
 def test_about_shows_only_the_released_facts(built):
     main = page(built, "projekt/ueber").split("<main", 1)[1].split("</main>")[0]
     assert "Benedikt Neumayer" in main and "Wien" in main and "github.com/benediktneumayer2-tech/lieferengpass-radar" in main
-    assert "@" not in main and "mailto:" not in main
+    assert "@" not in main and "mailto:" not in main  # the public build has no contact address
     assert not re.search(r"\b(?:er|sein|seine|seinem|seinen|ihr|ihre|Autor|Autorin|Apotheker|Apothekerin)\b", re.sub(r"<[^>]+>", " ", main))

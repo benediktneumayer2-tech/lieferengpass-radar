@@ -40,7 +40,7 @@ from pathlib import Path
 
 from . import asp
 from .archive import Archive
-from .build import _unique_files
+from .build import _unique_files, latest_capture
 from .foreign import _ascii, file_day, holder_key
 from .substances import atc_groups
 from .vorlauf import HORIZONS, Intervals, _base_rates, _d, _signals, _wilson
@@ -132,8 +132,8 @@ def _exposure(tally: dict, which: int) -> dict:
 # --- data ---------------------------------------------------------------------------------------
 
 def _latest(archive: Archive, source: str) -> bytes | None:
-    files = _unique_files(archive, source)
-    return archive.read(max(files, key=lambda e: (e.get("fetched_at") or "", e["path"]))["path"]) if files else None
+    latest = latest_capture(archive, source)
+    return archive.read(latest["path"]) if latest else None
 
 
 def _csv(body: bytes, delimiter: str = ",") -> list[dict]:

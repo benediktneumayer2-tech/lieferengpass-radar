@@ -2,7 +2,7 @@
 
 The log is the record for the prospective check and the training data for the Z3 model; nothing reads it back
 except the § 21 first-seen date. It is written to <archive>/protokoll/merkmale/<year>/<day>.csv.gz so the mirror
-copies it; a later run on the same day replaces the file.
+copies it; a later successful run can replace the file on the same day.
 
 Foreign columns use all archived sources (BfArM too: private, for the model); `hinweis` records what the
 early-warning page showed (without hidden sources). Shadow features, logged but not used for any hint: § 21 AMG
@@ -168,14 +168,19 @@ def write(archive: Archive, day: str, data: list[dict]) -> Path:
     return target
 
 
-def run(db_path: Path, archive: Archive, day: str, hidden: frozenset) -> tuple[Path, list[dict], Path | None]:
-    """Feature log of the day and, with a frozen plan, the prediction log of all methods (both in the archive)."""
+def predict_day(db_path: Path, archive: Archive, day: str) -> dict:
+    """Compute the day's predictions only from a complete, same-day BASG snapshot."""
     conn = metrics.connect(db_path)
     try:
-        ref = date.fromisoformat(conn.execute("SELECT max(snapshot_date) FROM snapshots").fetchone()[0])
-        preds = modell.predict_all(conn, archive, ref)
-        data = rows(conn, archive, day, hidden, preds)
+        stand = conn.execute(
+            "SELECT snapshot_date, complete, n_packages FROM snapshots ORDER BY snapshot_id DESC LIMIT 1"
+        ).fetchone()
+        if not stand or stand["snapshot_date"] != day or not stand["complete"] or not stand["n_packages"]:
+            latest = stand["snapshot_date"] if stand else "fehlt"
+            raise ValueError(f"kein vollständiger BASG-Stand für {day} (jüngster Listenstand: {latest})")
+        preds = modell.predict_all(conn, archive, date.fromisoformat(day))
+        if not preds or not preds["zeilen"]:
+            raise ValueError("keine Vorhersagezeilen mit eingefrorenem Prüfplan")
+        return preds
     finally:
         conn.close()
-    log = modell.write_log(archive.root, day, preds["zeilen"], preds["pruefplan"]) if preds else None
-    return write(archive, day, data), data, log

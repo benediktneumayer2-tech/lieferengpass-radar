@@ -223,5 +223,5 @@ def test_start_page_without_logs_and_no_forecast_words(tmp_path):
         assert f'id="{region}"' in html, region
     assert RESULTS["referenzinstanz_satz"] in html
     assert "Noch keine Protokolle" in html
-    assert "Vorhersage gegen Meldung" in html
+    assert "Wahrscheinlichkeit gegen Meldung" in html
     assert 'href="../' not in html

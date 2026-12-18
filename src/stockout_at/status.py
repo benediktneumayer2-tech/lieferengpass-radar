@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from .archive import SOURCES, Archive
+from .archive import REJECTED_PATHS, SOURCES, Archive, stale_paths
 from .mirror import STATE, missing_files
 
 VIENNA = ZoneInfo("Europe/Vienna")
@@ -45,18 +45,30 @@ def collect(archive: Archive, mirror_root: Path | None, now: datetime) -> dict:
     sources, watched = {}, {}  # watched sources in their own block: the website lists only `sources`
     warnings = []
     week_ago = now - timedelta(days=7)
+    stale = stale_paths(entries)
     for name, source in SOURCES.items():
         own = [e for e in entries if e.get("source") == name and e.get("origin") == "live"]
-        ok = [e for e in own if e.get("ok")]
+        ok, failed, outage_since = [], [], None
+        for e in own:
+            path = e.get("path")
+            error = REJECTED_PATHS.get(path) or ("veraltete Fassung" if path in stale else None)
+            if e.get("ok") and error is None:
+                ok.append(e)
+                outage_since = None
+            else:
+                outage_since = outage_since or e["recorded_at"]
+                failed.append((e["recorded_at"], error or e.get("error")))
         new = [e for e in ok if not e.get("duplicate")]
-        failures = [e for e in own if not e.get("ok") and _parse(e["recorded_at"]) >= week_ago]
+        failures = [error for ts, error in failed if _parse(ts) >= week_ago]
         last_ok = max((e["recorded_at"] for e in ok), default=None)
         (watched if source.watch else sources)[name] = {
             "last_ok": last_ok,
+            "last_fetch": max((e.get("fetched_at") or e["recorded_at"] for e in ok), default=None),
             "last_new_version": max((e.get("produced_on") or e.get("fetched_at") for e in new), default=None),
             "versions": len(new),
             "failures_7d": len(failures),
-            "last_error": failures[-1]["error"] if failures else None,
+            "last_error": failures[-1] if failures else None,
+            "outage_since": outage_since,
         }
         limit = STALE_HOURS + source.min_hours if source.watch else STALE_HOURS
         if last_ok is None:

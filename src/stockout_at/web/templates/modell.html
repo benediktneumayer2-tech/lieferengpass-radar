@@ -6,7 +6,7 @@
 <div class="hero">
  <p class="lg">Modell und Prüfung</p>
  <h1 class="hero-title">Ein Modell reiht Wirkstoffe nach dem Risiko einer neuen BASG-Meldung. Ob das trägt, entscheidet eine vorab festgelegte Prüfung.</h1>
- <p class="lead">Diese Seite zeigt, was das Modell im Rückblick leistet, wo es versagt und wie es geprüft wird. Die Schwächen stehen gleichberechtigt neben den Stärken.</p>
+ <p class="lead">Die Rangfolge wird vor allem davon bestimmt, wie viele Produkte eines Wirkstoffs im Handel sind und ob es in Österreich schon früher Meldungen gab; Meldungen aus anderen Ländern verschieben sie nur wenig. Diese Seite zeigt, was das Modell im Rückblick leistet, wo es versagt und wie es geprüft wird. Die Schwächen stehen gleichberechtigt neben den Stärken.</p>
 </div>
 
 {% if fakten %}
@@ -16,10 +16,10 @@
 </section>
 
 <section id="frage" class="md-sec" aria-labelledby="frage-h">
- <h2 id="frage-h" class="sec-title">Was vorhergesagt wird</h2>
+ <h2 id="frage-h" class="sec-title">Was geschätzt wird</h2>
  <div class="md-text">
-  <p>Ein Fall ist <strong>ein Wirkstoff an einem Stichtag</strong>. Das Modell Z3 v0, eine regularisierte logistische Regression, schätzt für ihn die Wahrscheinlichkeit, dass binnen 4, 8 oder 12 Wochen eine neue BASG-Meldung beginnt oder erstmals erscheint. Der Hauptvergleich läuft über 8 Wochen gegen die einfache Stufenregel der Frühwarnliste.</p>
-  <p>Eine neue Meldung heißt nicht, dass ein Arzneimittel fehlt. Vorhersagen für einzelne Wirkstoffe erscheinen auf dieser Website nicht.</p>
+  <p>Ein Fall ist <strong>ein Wirkstoff an einem Stichtag</strong>. Das Modell Z3 v0, eine regularisierte logistische Regression, schätzt für ihn die Wahrscheinlichkeit, dass binnen 4, 8 oder 12 Wochen eine neue BASG-Meldung beginnt oder erstmals erscheint. Nach dieser Wahrscheinlichkeit reiht es die Wirkstoffe in einer Risikorangliste. Der Hauptvergleich läuft über 8 Wochen gegen die einfache Stufenregel der Frühwarnliste.</p>
+  <p>Eine neue Meldung heißt nicht, dass ein Arzneimittel fehlt. Plätze und Wahrscheinlichkeiten einzelner Wirkstoffe erscheinen auf dieser Website nicht.</p>
  </div>
  <dl class="tiles md-tiles">
   {{ m.readout("Gelernt", fakten.bedingungen.lernen[0][:4] ~ "–" ~ fakten.bedingungen.lernen[1][:4], small=true) }}
@@ -58,11 +58,11 @@
  <div class="md-readouts">
   <p class="lg">Probelauf 2026 {{ m.tag("Rückblick · nicht validiert", "warn") }}</p>
   <dl class="tiles">
-   {{ m.readout("Am Vortag unter den 50 höchsten", fakten.vorlauf.anteil) }}
+   {{ m.readout("Vor der Meldung in den Top 50", fakten.vorlauf.anteil) }}
    {{ m.readout("95-%-Intervall", fakten.vorlauf.ki) }}
-   {{ m.readout("Median seit Tagen auf der Liste", fakten.vorlauf.tage) }}
+   {{ m.readout("Vorlauf bis zur Meldung, Median", fakten.vorlauf.tage) }}
   </dl>
-  <p class="md-small-text">Veröffentlichte Zahlen des Prüfberichts zu {{ fakten.vorlauf.meldungen }} neuen Meldungen: Stand der Wirkstoff am Tag vor der Meldung auf der Liste, war er dort im Median seit {{ fakten.vorlauf.tage }} Tagen ununterbrochen. {{ REFERENZ_SATZ }}</p>
+  <p class="md-small-text">Veröffentlichte Zahlen des Prüfberichts zu {{ fakten.vorlauf.meldungen }} neuen Meldungen. Bei Wirkstoffen in den Top 50 misst der Vorlauf die Zeit vom Beginn der letzten Serie bis zur Meldung. {{ REFERENZ_SATZ }}</p>
  </div>
  {% endif %}
  {% if f36 %}{{ m.figure(**f36) }}{% endif %}
@@ -78,13 +78,13 @@
  </div>
  {% endif %}
  {% if f27 %}{{ m.figure(**f27) }}{% endif %}
- <p class="md-text">Auch innerhalb der Reihung gibt es einen blinden Fleck: Das Modell sieht Herstellungs- und Lieferprobleme eher kommen als plötzlichen Mehrbedarf.</p>
+ <p class="md-text">Auch innerhalb der Reihung gibt es einen blinden Fleck: Meldungen wegen Herstellungs- und Lieferproblemen betrafen öfter Wirkstoffe weit oben auf der Liste als Meldungen wegen plötzlichen Mehrbedarfs.</p>
  {% if f26 %}{{ m.figure(**f26) }}{% endif %}
 </section>
 
 <section id="gewichte" class="md-sec" aria-labelledby="gewichte-h">
  <h2 id="gewichte-h" class="sec-title">Worauf das Modell schaut</h2>
- <p class="md-text">Das Modell ist bewusst einfach, jedes Gewicht lässt sich lesen. Am stärksten zählt, ob ein Wirkstoff schon einmal knapp war und wie viele Produkte es gibt.</p>
+ <p class="md-text">Am stärksten zählen eine frühere BASG-Meldung zum Wirkstoff und die Zahl seiner Produkte.</p>
  {% if f11 %}{{ m.figure(**f11) }}{% endif %}
 </section>
 

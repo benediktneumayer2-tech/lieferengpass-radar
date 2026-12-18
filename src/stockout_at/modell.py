@@ -495,11 +495,14 @@ def score(cases: list[dict], intervals: bool = False) -> dict:
     return out
 
 
-def lead_and_churn(logs: dict[date, dict[str, dict]], reports: dict[str, list[date]], h: int = 56, k: int = LEAD_K) -> dict:
+def lead_and_churn(logs: dict[date, dict[str, dict]], reports: dict[str, list[date]], h: int = 56, k: int = LEAD_K,
+                   *, observed_series: bool = False) -> dict:
     """From daily logs (day -> ATC5 -> {"p": {h: {method: p}}}), per method and its daily top k (ties in a fixed
     order per substance): for each new report on day D whose substance was in the logged universe in the h days
     before, was it on the list on the last logged day before D, for how many days in a row, and was it on the list
-    on any day of those h days. Also the share of the top k that changes from one day to the next."""
+    on any day of those h days. Also the share of the top k that changes from one day to the next.
+    The optional sensitivity stops the series at the last observation and measures the gap to the report separately.
+    """
     days = sorted(logs)
     if not days:
         return {}
@@ -515,7 +518,7 @@ def lead_and_churn(logs: dict[date, dict[str, dict]], reports: dict[str, list[da
     for n in names:
         churn = [len(tops[n][d1] - tops[n][d0]) / k for d0, d1 in zip(days, days[1:]) if (d1 - d0).days == 1]
         counted = ever = 0
-        runs = []
+        runs, observed, gaps = [], [], []
         for a, ds in reports.items():
             for rd in ds:
                 lo, hi = bisect.bisect_left(days, rd - timedelta(days=h)), bisect.bisect_left(days, rd)
@@ -530,6 +533,9 @@ def lead_and_churn(logs: dict[date, dict[str, dict]], reports: dict[str, list[da
                     while i > 0 and (days[i] - days[i - 1]).days == 1 and a in tops[n][days[i - 1]]:
                         i -= 1
                     runs.append((rd - days[i]).days)
+                    if observed_series:
+                        observed.append((last - days[i]).days + 1)
+                        gaps.append((rd - last).days)
         runs.sort()
         out[n] = {"meldungen": counted,
                   "auf_der_liste": round(len(runs) / counted, 3) if counted else None,
@@ -538,6 +544,16 @@ def lead_and_churn(logs: dict[date, dict[str, dict]], reports: dict[str, list[da
                   "mind_7_tage": round(sum(x >= 7 for x in runs) / counted, 3) if counted else None,
                   "irgendwann_in_8_wochen": round(ever / counted, 3) if counted else None,
                   "wechsel_je_tag": round(sum(churn) / len(churn), 3) if churn else None}
+        if observed_series:
+            observed.sort()
+            gaps.sort()
+            out[n]["sensitivitaet_beobachtete_serie"] = {
+                "top50_meldungen": len(observed),
+                "serientage_median": observed[len(observed) // 2] if observed else None,
+                "mind_7_serientage": round(sum(x >= 7 for x in observed) / counted, 3) if counted else None,
+                "abstand_zur_meldung_tage_median": gaps[len(gaps) // 2] if gaps else None,
+                "abstand_zur_meldung_ueber_ein_tag": sum(x > 1 for x in gaps),
+            }
     return out
 
 
@@ -778,7 +794,7 @@ def render_bewertung(r: dict) -> str:
         lines += ["", f"Vorlauf (Top {LEAD_K}, 8 Wochen davor) und Listenstabilität:"]
         for n, v in lc.items():
             if v["meldungen"]:
-                lines.append(f"  {n:19} {v['meldungen']} Meldungen: am Vortag auf der Liste {v['auf_der_liste']:.0%} "
+                lines.append(f"  {n:19} {v['meldungen']} Meldungen: am letzten geeigneten Protokolltag auf der Liste {v['auf_der_liste']:.0%} "
                              f"[{v['auf_der_liste_ki95'][0]:.0%}–{v['auf_der_liste_ki95'][1]:.0%}], seit Median "
                              f"{v['seit_tagen_median']} Tagen, mind. 7 Tage {v['mind_7_tage']:.0%}, irgendwann in 8 Wochen "
                              f"{v['irgendwann_in_8_wochen']:.0%}; Wechsel je Tag {v['wechsel_je_tag']:.1%}")

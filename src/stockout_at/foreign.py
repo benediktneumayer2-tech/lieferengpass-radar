@@ -178,13 +178,17 @@ def _atc(value) -> str | None:
     return m.group() if m else None
 
 
-def _csv(text: str, first_col: str) -> list[dict]:
+def _csv(text: str, first_col: str, *, required: tuple[str, ...] = ()) -> list[dict]:
     """Rows after the header line whose first cell is `first_col` (skips notes above the header)."""
     rows = csv.reader(io.StringIO(text), delimiter=";")
     for head in rows:
         if head and head[0].strip() == first_col:
             head = [h.strip() for h in head]
+            if not set(required).issubset(head):
+                raise ValueError(f"{first_col}: erwartete Spalten fehlen")
             return [dict(zip(head, r)) for r in rows if any(c.strip() for c in r)]
+    if required:
+        raise ValueError(f"CSV-Kopfzeile {first_col} fehlt")
     return []
 
 
@@ -278,11 +282,14 @@ def parse_sukl_cz(body: bytes) -> list[dict]:
     return _cases("sukl_cz", events)
 
 
-def parse_sukl_sk(body: bytes) -> list[dict]:
-    """ŠÚKL SK notifications (CSV, UTF-8): event log since 2019, U/R/O/Z = launch/interruption/resumption/stop."""
+def sukl_sk_events(body: bytes) -> list[dict]:
+    """ŠÚKL SK notifications (CSV, UTF-8): U/R/O/Z = launch/interruption/resumption/stop."""
+    text = _decode(body, "cp1250")
+    if text.lstrip().startswith("<"):
+        raise ValueError("ŠÚKL: HTML statt CSV")
     kinds = {"U": "resume", "R": "interrupt", "O": "resume", "Z": "stop"}
     events = []
-    for r in reversed(_csv(_decode(body, "cp1250"), "Podanie")):  # file is newest first
+    for r in reversed(_csv(text, "Podanie", required=("Držiteľ", "Kód", "Liek", "Účinnosť", "Predmet"))):
         code, kind = _clean(r.get("Kód")), kinds.get((r.get("Predmet") or "").strip().upper())
         if code and kind:
             holder = re.sub(r"\s*\([^()]*\)$", "", _one_line(r.get("Držiteľ")) or "")
@@ -290,7 +297,13 @@ def parse_sukl_sk(body: bytes) -> list[dict]:
                 "code": code, "kind": kind, "product": _one_line(r.get("Liek")), "holder": holder or None,
                 "start_date": parse_date(r.get("Účinnosť")), "signal_date": parse_date(r.get("Podanie")),
             })
-    return _cases("sukl_sk", events)
+    if not any(e["start_date"] or e["signal_date"] for e in events):
+        raise ValueError("ŠÚKL: keine lesbaren Vorgänge")
+    return events
+
+
+def parse_sukl_sk(body: bytes) -> list[dict]:
+    return _cases("sukl_sk", sukl_sk_events(body))
 
 
 def parse_ogyei(body: bytes) -> list[dict]:

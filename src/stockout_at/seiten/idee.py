@@ -5,7 +5,6 @@ no raw archive file. No clock, no random numbers.
 """
 from __future__ import annotations
 
-import json
 from bisect import bisect_left
 from datetime import date
 from pathlib import Path
@@ -13,7 +12,7 @@ from statistics import median
 
 from markupsafe import Markup
 
-from ..archive import MANIFEST, SOURCES
+from ..archive import MANIFEST, REJECTED_PATHS, SOURCES, Archive, stale_paths
 from ..charts import NARROW, WIDE, archiv, num
 from ..timeline import d as parse_day
 from ..timeline import de, events, timeline_svg
@@ -135,14 +134,12 @@ def versionen(root: Path | None) -> list[dict] | None:
         return None
     gezeigt = [k for k, s in SOURCES.items() if not s.watch and k not in SITE_UNLISTED_SOURCES]
     zahl = dict.fromkeys(gezeigt, 0)
-    with (Path(root) / MANIFEST).open(encoding="utf-8") as fh:
-        for raw in fh:
-            try:
-                e = json.loads(raw)
-            except json.JSONDecodeError:
-                continue  # a torn last line, as in `Archive.entries`
-            if e.get("source") in zahl and e.get("origin") == "live" and e.get("ok") and not e.get("duplicate"):
-                zahl[e["source"]] += 1
+    entries = Archive(root, create=False).entries()
+    omitted = stale_paths(entries) | REJECTED_PATHS.keys()
+    for e in entries:
+        if (e.get("source") in zahl and e.get("origin") == "live" and e.get("ok")
+                and not e.get("duplicate") and e.get("path") not in omitted):
+            zahl[e["source"]] += 1
     zeilen = [{"key": k, "label": _kurzname(k), "versionen": v, "haupt": k == "basg"} for k, v in zahl.items()]
     return sorted(zeilen, key=lambda z: (-z["versionen"], z["label"]))
 

@@ -14,6 +14,7 @@ them last, after the daily log, with one attempt and no retries; a failure is on
 """
 from __future__ import annotations
 
+import csv
 import gzip
 import hashlib
 import html
@@ -38,6 +39,11 @@ USER_AGENT = f"LieferengpassRadar/0.1 (+{PROJECT_URL})"
 CONTACT_ENV = "STOCKOUT_CONTACT"  # optional contact (e.g. an e-mail address) added to the User-Agent; unset: none
 MANIFEST = "manifest.jsonl"
 RETRY_DELAYS = (15, 60)  # seconds before the 2nd and 3rd attempt
+# Bad responses accepted before format validation was tightened. Keep the original bytes and manifest.
+REJECTED_PATHS = {
+    "sukl_sk/2026/2026-12-14T052814Z_dbf8a98c7c5a.csv.gz": "ŠÚKL: HTML statt CSV",
+    "mia_verl/2026/2026-12-12T100922Z_0a77844d5ed9.csv.gz": "MIA: ungültige Datumswerte und Mengeneinbruch",
+}
 
 
 @dataclass(frozen=True)
@@ -146,9 +152,10 @@ def _stamp(produced_on: str | None, fetched: datetime) -> str:
 
 
 class Archive:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, create: bool = True):
         self.root = Path(root)
-        self.root.mkdir(parents=True, exist_ok=True)
+        if create:
+            self.root.mkdir(parents=True, exist_ok=True)
         self.manifest = self.root / MANIFEST
         self._hashes: dict[str, dict[str, str]] | None = None
 
@@ -233,6 +240,15 @@ def _check(source: Source, body: bytes, produced_on: str | None) -> list[str]:
         warnings.append("keine PDF-Datei")
     elif source.ext == "xls" and not body.startswith(b"\xd0\xcf\x11\xe0"):
         warnings.append("keine xls-Datei")
+    elif source.name == "sukl_sk":
+        from .foreign import sukl_sk_events
+
+        try:
+            sukl_sk_events(body)
+        except (UnicodeError, csv.Error):
+            warnings.append("ŠÚKL: CSV nicht lesbar")
+        except ValueError as exc:
+            warnings.append(str(exc))
     elif source.expect:
         if source.expect not in (body if source.ext == "html" else body[:3000]):
             warnings.append(f"Kennung {source.expect.decode()} fehlt")
@@ -258,6 +274,7 @@ def _last_modified(value: str | None) -> datetime | None:
 def _dated_live(entries: list[dict]) -> list[tuple[dict, datetime]]:
     """Stored live files with a Last-Modified, in fetch order (repeats of known bytes are left out)."""
     out = [(e, _last_modified(e.get("last_modified"))) for e in entries if e.get("origin") == "live" and e.get("ok")
+           and e.get("path") not in REJECTED_PATHS
            and e.get("path") and not e.get("duplicate") and e.get("last_modified")]
     return sorted(((e, lm) for e, lm in out if lm), key=lambda x: x[0].get("fetched_at") or "")
 
@@ -284,17 +301,17 @@ def _stale(archive: Archive, source: str, body: bytes, last_modified: str | None
         return []
     sha, stale = hashlib.sha256(body).hexdigest(), stale_paths(entries)
     if any(e.get("sha256") == sha and e["path"] not in stale for e in entries if e.get("source") == source
-           and e.get("ok") and e.get("path") and not e.get("duplicate")):
+           and e.get("ok") and e.get("path") and e["path"] not in REJECTED_PATHS and not e.get("duplicate")):
         return []
     return [f"veraltete Fassung: Last-Modified {last_modified} älter als zuvor {iso(newest)}"]
 
 
-def _get(url: str, opener: Opener, timeout: float):
+def _get(url: str, opener: Opener, timeout: float, *, allow_empty: bool = False):
     req = urllib.request.Request(url, headers={"User-Agent": user_agent()})
     with opener(req, timeout) as resp:
         status = getattr(resp, "status", 200)
         body = resp.read()
-        if status != 200 or not body:
+        if status != 200 or (not body and not allow_empty):
             raise OSError(f"HTTP {status}, {len(body)} Bytes")
         return body, resp.headers, status
 
@@ -447,9 +464,10 @@ def fetch_source(
             elif source.link:
                 body, headers, status = _get_linked(source, opener, timeout, sleep)
             else:
-                body, headers, status = _get(source.url, opener, timeout)
+                body, headers, status = _get(source.url, opener, timeout, allow_empty=source.name == "sukl_sk")
         except Exception as exc:  # network errors, HTTP errors, timeouts
-            errors.append(f"{type(exc).__name__}: {exc}")
+            # HTTP client errors can contain the headers of a request, including the MIA key.
+            errors.append(f"MIA-Abruf: {type(exc).__name__}" if source.name.startswith("mia_") else f"{type(exc).__name__}: {exc}")
             continue
         produced_on = basg_produced_on(body) if source.name == "basg" else asp.fhir_date(body) if source.name == "asp" else None
         meta = {
@@ -491,7 +509,7 @@ def fetch_source(
 
 
 def _succeeded(e: dict) -> bool:
-    return e.get("origin") == "live" and bool(e.get("ok")) and not e.get("warnings")
+    return e.get("origin") == "live" and bool(e.get("ok")) and not e.get("warnings") and e.get("path") not in REJECTED_PATHS
 
 
 def last_success(archive: Archive, name: str) -> datetime | None:

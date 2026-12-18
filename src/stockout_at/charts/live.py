@@ -205,10 +205,10 @@ def f22(data: dict, *, width: int, uid: str) -> str:
     # panel a: title and key
     body: list[str] = [f'<text class="f22-l" x="0" y="15">a</text>']
     if wide:
-        body.append(text(16, 15, "Wo standen neu gemeldete Wirkstoffe am Tag davor?", "f22-t"))
+        body.append(text(16, 15, "Rangliste am letzten Protokolltag vor der Meldung", "f22-t"))
         key_y = 35
     else:
-        body += [text(14, 15, "Wo standen neu gemeldete", "f22-t"), text(14, 32, "Wirkstoffe am Tag davor?", "f22-t")]
+        body += [text(14, 15, "Letzter Protokolltag vor der Meldung", "f22-t"), text(14, 32, "höchstens sieben Tage davor", "f22-t")]
         key_y = 52
     # Dots count every log day; the test itself scores only its 14-day Stichtage, so the label must not call them test cases.
     names = ("neu gemeldet, Einlaufphase", "neu gemeldet, ab Prüfungsbeginn", "alle Wirkstoffe, Anteil je Klasse") if wide else (
@@ -315,4 +315,4 @@ def f22(data: dict, *, width: int, uid: str) -> str:
             + f'; ab Prüfungsbeginn: {num(p["meldungen"]["anzahl"])}. Feld b: Reife {weeks}-Wochen-Fälle in der Einlaufphase '
             + f'{num(e["faelle"])}, in der Prüfung {num(p["faelle"])}. Rückblick 2026 simuliert und nicht validiert.'
             + (f" {note}." if note else ""))
-    return frame("f22", width, bottom + 46, uid, "Vorhersage gegen Meldung", desc, body)
+    return frame("f22", width, bottom + 46, uid, "Wahrscheinlichkeit gegen Meldung", desc, body)

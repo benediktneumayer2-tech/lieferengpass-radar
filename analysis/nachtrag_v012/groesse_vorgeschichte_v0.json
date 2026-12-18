@@ -1,0 +1,127 @@
+{
+ "art": "ridge-logit",
+ "formel": "1 / (1 + exp(-(Achsenabschnitt + Summe(Gewicht * Merkmal))))",
+ "horizonte": {
+  "28": {
+   "faelle_gesamt": 95228,
+   "gewichte": {
+    "achsenabschnitt": -5.459,
+    "ende_90": 0.138,
+    "engpass_365": 0.269,
+    "frueher_engpass": 0.8965,
+    "log_produktzahl": 0.7774
+   },
+   "gewichte_geprueft": {
+    "achsenabschnitt": -5.4215,
+    "ende_90": 0.1318,
+    "engpass_365": -0.0843,
+    "frueher_engpass": 0.8695,
+    "log_produktzahl": 0.7681
+   },
+   "lernfaelle": 66282,
+   "wahl_l2": {
+    "l2": 1.0,
+    "logloss_validierung": {
+     "0.3": 0.0689,
+     "1.0": 0.06889,
+     "3.0": 0.06889,
+     "10.0": 0.06889,
+     "30.0": 0.06896,
+     "100.0": 0.06931
+    }
+   }
+  },
+  "56": {
+   "faelle_gesamt": 92508,
+   "gewichte": {
+    "achsenabschnitt": -4.756,
+    "ende_90": 0.0915,
+    "engpass_365": 0.3292,
+    "frueher_engpass": 0.853,
+    "log_produktzahl": 0.7988
+   },
+   "gewichte_geprueft": {
+    "achsenabschnitt": -4.6947,
+    "ende_90": 0.0009,
+    "engpass_365": 0.0669,
+    "frueher_engpass": 0.8046,
+    "log_produktzahl": 0.7833
+   },
+   "lernfaelle": 63477,
+   "wahl_l2": {
+    "l2": 30.0,
+    "logloss_validierung": {
+     "0.3": 0.11168,
+     "1.0": 0.11164,
+     "3.0": 0.11158,
+     "10.0": 0.11146,
+     "30.0": 0.11144,
+     "100.0": 0.11167
+    }
+   }
+  },
+  "84": {
+   "faelle_gesamt": 89735,
+   "gewichte": {
+    "achsenabschnitt": -4.3911,
+    "ende_90": -0.0148,
+    "engpass_365": 0.4063,
+    "frueher_engpass": 0.8929,
+    "log_produktzahl": 0.8231
+   },
+   "gewichte_geprueft": {
+    "achsenabschnitt": -4.3315,
+    "ende_90": -0.1143,
+    "engpass_365": 0.1516,
+    "frueher_engpass": 0.8753,
+    "log_produktzahl": 0.8077
+   },
+   "lernfaelle": 60781,
+   "wahl_l2": {
+    "l2": 3.0,
+    "logloss_validierung": {
+     "0.3": 0.1461,
+     "1.0": 0.1461,
+     "3.0": 0.14609,
+     "10.0": 0.14609,
+     "30.0": 0.14615,
+     "100.0": 0.14641
+    }
+   }
+  }
+ },
+ "lernen": {
+  "achsenabschnitt_bestraft": false,
+  "basg_rekonstruktion": "2026-12-04T02:00:12",
+  "erster_stichtag": "2024-01-01",
+  "fallauswahl": "vermarkteter Wirkstoff (ATC5) ohne aktive BASG-Meldung, wie Knowledge im archivierten Modus",
+  "gewichte_dezimalstellen": 4,
+  "reife_einsatz_bis": "2026-10-20",
+  "reife_geprueft_bis": "2025-12-31",
+  "ridge_strafstaerken": [
+   0.3,
+   1.0,
+   3.0,
+   10.0,
+   30.0,
+   100.0
+  ],
+  "stichtagsschritt_tage": 14,
+  "wahl": "Lernen auf 2024, Validierung auf 2025 (Log-Loss auf 5 Dezimalstellen, erste kleinste Strafe bei Gleichstand)",
+  "ziel": "Beginn eines zusammengefassten Wirkstoff-Meldeintervalls nach Stichtag und bis Horizontende"
+ },
+ "merkmale": {
+  "ende_90": "Ende eines solchen Intervalls in den 90 Tagen vor dem Stichtag",
+  "engpass_365": "Beginn eines solchen Intervalls in den 365 Tagen vor dem Stichtag",
+  "frueher_engpass": "Beginn eines zusammengefassten oesterreichischen Meldeintervalls vor dem Stichtag",
+  "log_produktzahl": "natuerlicher Logarithmus der Produktzahl wie in produktzahl_v0"
+ },
+ "name": "groesse_vorgeschichte_v0",
+ "prospektiv": {
+  "gewichte": "gewichte",
+  "wahrscheinlichkeit_dezimalstellen": 5
+ },
+ "rolle": "S2, sekundaerer Vergleich fuer Wahrscheinlichkeiten und Rang",
+ "sha256": "c384a0da5f712332277d2551c1474fbcfb9104c34e23d33d1ff07f3a62b405b6",
+ "status": "final"
+}

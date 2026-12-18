@@ -132,8 +132,10 @@ def f22_context(data: dict, results: dict) -> dict:
     """F22 for the start page: arguments of the `figure` macro and the side panel with readouts and phases."""
     weeks = data["horizont_tage"] // 7
     go = next(e["am"] for e in results["vorab_registrierung"]["zeitleiste"] if e["text"].startswith("Go/No-Go"))
-    caption = ("Oben: Jeder Punkt ist ein Wirkstoff, für den erstmals eine BASG-Meldung erschien, eingeordnet nach der "
-               "Wahrscheinlichkeit, die das Modell am Tag davor nannte. Die Balken zeigen, wie sich alle Wirkstoffe verteilen. "
+    caption = ("Oben steht jeder Punkt für eine erstmals im BASG-Archiv erfasste Meldung zum Wirkstoff. Für die Einordnung "
+               "zählt der letzte Protokolltag vor der Meldung, höchstens sieben Tage davor. Die Wahrscheinlichkeit und damit die Rangfolge hängen vor allem "
+               "davon ab, wie viele Produkte eines Wirkstoffs im Handel sind und ob es in Österreich schon früher Meldungen gab; "
+               "Meldungen aus anderen Ländern verschieben sie nur wenig. Die Balken zeigen, wie sich alle Wirkstoffe verteilen. "
                f"Unten: Anteil der Wirkstoffe je Klasse, für die binnen {weeks} Wochen tatsächlich eine neue Meldung kam. "
                "Auf der Diagonale kommen Meldungen genau so oft wie vorhergesagt; darüber häufiger, darunter seltener. "
                "Die orange Linie ist der Rückblick auf 2026: dieselbe Rechnung auf einem nachträglich simulierten "
@@ -148,14 +150,16 @@ def f22_context(data: dict, results: dict) -> dict:
     figure = {
         "id": "f22",
         "kind": "live",
-        "legend": Markup('Vorhersage gegen Meldung <span class="tag tone-warn">nicht validiert</span>'),
+        "legend": Markup('Wahrscheinlichkeit gegen Meldung <span class="tag tone-warn">nicht validiert</span>'),
         "svg_wide": live_chart.f22(data, width=WIDE, uid="f22w"),
         "svg_narrow": live_chart.f22(data, width=NARROW, uid="f22n"),
         "caption": caption,
         "table": _f22_table(data),
         "source": source,
     }
-    return {"figure": figure, "stand": _day(data["stand"]), "im_protokoll": num(data["heute"]["wirkstoffe"]),
+    return {"figure": figure, "stand": _day(data["stand"]),
+            "protokolltag": _day(data["protokoll_bis"]) if data["protokoll_bis"] else "–",
+            "im_protokoll": num(data["heute"]["wirkstoffe"]),
             "phases": _f22_phases(data, results)}
 
 
@@ -164,5 +168,7 @@ def start_context(results: dict, today: date) -> dict:
     # Model numbers stay inside the figure, where the macro prints the tag and the reference-instance sentence.
     story = ('Im Rückblick auf 2026 reiht das Modell Wirkstoffe besser als die einfache Stufenregel. '
              f'Validiert ist das nicht: Die prospektive Prüfung beginnt am {bench["start"]}, '
-             f'der erste Bericht am {bench["go"]} wird in jedem Fall veröffentlicht.')
+             f'der erste Bericht am {bench["go"]} wird in jedem Fall veröffentlicht. '
+             'Die Rangfolge wird vor allem davon bestimmt, wie viele Produkte eines Wirkstoffs im Handel sind und ob es in '
+             'Österreich schon früher Meldungen gab; Meldungen aus anderen Ländern verschieben sie nur wenig.')
     return {"f08": f08_figure(results), "bench": bench, "story": story}

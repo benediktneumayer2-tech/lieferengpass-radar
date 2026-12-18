@@ -49,7 +49,7 @@ def f05_figure(fw: dict) -> dict | None:
     base = fw["base"]
     rows = [[t["name"], _rate_cell(t["8_wochen"]), _count_cell(t["8_wochen"]), _rate_cell(t["12_wochen"]), _count_cell(t["12_wochen"])]
             for t in data["tiers"]]
-    rows.append(["Vergleich: schon einmal knapp in Österreich", pct(base["8_wochen"]["quote"]), _count_cell(base["8_wochen"]),
+    rows.append(["Vergleich: mit früherer BASG-Meldung", pct(base["8_wochen"]["quote"]), _count_cell(base["8_wochen"]),
                  pct(base["12_wochen"]["quote"]), _count_cell(base["12_wochen"])])
     return {
         "id": "f05",
@@ -58,8 +58,8 @@ def f05_figure(fw: dict) -> dict | None:
         "svg_wide": lage.f05(data, width=WIDE, uid="f05w"),
         "svg_narrow": lage.f05(data, width=NARROW, uid="f05n"),
         "caption": f"Rückblick {start} bis {end} mit bekannten Verzerrungen. Punkte: Anteil der Hinweise mit neuer BASG-Meldung, "
-                   "Striche: 95-%-Bereich. Die senkrechte Linie zeigt die Vergleichsgruppe: Wirkstoffe, die in Österreich schon "
-                   "einmal knapp waren, ohne Blick ins Ausland. Ein Hinweis, keine Prognose, keine Bestellempfehlung.",
+                   "Striche: 95-%-Bereich. Die senkrechte Linie zeigt die Vergleichsgruppe der Wirkstoffe "
+                   "mit früherer BASG-Meldung, ohne Auslandsdaten.",
         "table": {"caption": "Anteil mit BASG-Meldung je Hinweisstufe, in Klammern der 95-%-Bereich",
                   "head": ["Stufe", "8 Wochen", "Meldungen von Fällen", "12 Wochen", "Meldungen von Fällen"], "rows": rows},
         "source": "BASG und die auf dieser Website genannten Engpasslisten anderer Behörden",

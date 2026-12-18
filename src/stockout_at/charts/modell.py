@@ -437,7 +437,8 @@ def f25(data: dict, *, width: int, uid: str) -> str:
         body.append(text(block_x, block_y, f'Platz 1–50 sind {pct(p["anteil_liste"], 1)} der Liste', "md-note"))
         block_y += 34
     height = bottom + 48 if wide else max(block_y - 14, bottom + 56)
-    desc = (f'Neue Meldungen der Einlaufphase: {num(einlauf["anzahl"])}, davon {num(einlauf["top50"])} auf Platz 1 bis 50 der Liste am Tag davor; '
+    desc = (f'Neue Meldungen der Einlaufphase: {num(einlauf["anzahl"])}, davon {num(einlauf["top50"])} auf Platz 1 bis 50 '
+            'am letzten Protokolltag vor der Meldung, höchstens sieben Tage davor. '
             f'ab Prüfungsbeginn: {num(pruefung["anzahl"])}, davon {num(pruefung["top50"])}.')
     return frame("f25", width, height, uid, "Platz der neu gemeldeten Wirkstoffe in der Reihung", desc, body)
 

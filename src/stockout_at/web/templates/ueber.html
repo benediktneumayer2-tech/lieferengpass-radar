@@ -8,7 +8,7 @@
  <h2 id="about-h" class="about-name">{{ name }}</h2>
  <p class="about-ort">{{ ort }}</p>
  {% if persoenlich %}
- <div class="about-text prose">{% for absatz in persoenlich %}<p>{{ absatz }}</p>{% endfor %}</div>
+ <div class="about-text prose">{% for absatz in persoenlich %}<p>{{ absatz }}</p>{% endfor %}{% if kontakt %}<p>{{ kontakt_satz }} <a href="mailto:{{ kontakt }}">{{ kontakt }}</a></p>{% endif %}</div>
  {% endif %}
  <p class="about-repo"><span class="lg">Repository</span> <a href="{{ repository }}">{{ repository_label }}</a></p>
 </section>

@@ -1,0 +1,27 @@
+{
+ "art": "deterministischer Rang ohne Schaetzung",
+ "horizonte": [
+  28,
+  56,
+  84
+ ],
+ "name": "produktzahl_v0",
+ "prospektiv": {
+  "gleichstand": "anteilig wie schaerfe.top_rate",
+  "masse": [
+   "AUC",
+   "Top 25",
+   "Top 50",
+   "Top 100"
+  ]
+ },
+ "rolle": "S1, sekundaerer Vergleich fuer die Reihung",
+ "score": {
+  "asp_fassung": "juengste vor dem Stichtag datierte, bis zum Ende des Stichtags in Europe/Vienna archivierte Fassung",
+  "einheit": "Wirkstoff (ATC5) am Stichtag",
+  "groesse": "Zahl gueltiger ASP-Zulassungsnummern des Wirkstoffs mit mindestens einer als lieferbar gefuehrten Packung",
+  "reihung": "absteigend"
+ },
+ "sha256": "2e1824e2485075652b3c1d3ad563030615dc4993e3355d1b7cd7bdecedae6ee5",
+ "status": "final"
+}

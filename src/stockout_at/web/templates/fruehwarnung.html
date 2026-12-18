@@ -5,10 +5,16 @@
 {% block description %}Wirkstoffe ohne BASG-Meldung, die in anderen Ländern gerade als Engpass gemeldet werden; dazu Hinweise aus den BASG-Registern.{% endblock %}
 {% block main %}
 <h1 class="page-title">Frühwarnliste: in Österreich ohne BASG-Meldung, im Ausland gemeldet</h1>
-<p class="lead">Wirkstoffe ohne BASG-Meldung am {{ ref|de }}, die in anderen Ländern gerade als Engpass gemeldet sind. Ein Hinweis, um Bestände und Alternativen früh zu prüfen. Keine Prognose, keine Bestellempfehlung. <a href="{{ root }}methodik/#fruehwarnung">Wie die Liste entsteht</a> {{ m.own() }}</p>
+<p class="lead">Wirkstoffe ohne aktive BASG-Meldung am {{ ref|de }}, zu denen andere Behörden Meldungen führen. Die Stufen beruhen auf der Zahl der meldenden Länder. Keine Prognose, keine Bestellempfehlung. <a href="{{ root }}methodik/#fruehwarnung">Wie die Liste entsteht</a> {{ m.own() }}</p>
 
 <section id="warning-summary" class="block own" aria-labelledby="ws-h">
  <h2 id="ws-h">Hinweisstufen und bisherige Trefferquote</h2>
+ {% if foreign_warnings %}
+ <div id="auslandsstand" class="notice" role="status">
+  {% for warning in foreign_warnings %}<p>{{ warning }}</p>{% endfor %}
+  <p>Die betroffenen Listen können die angezeigten Stufen beeinflussen.</p>
+ </div>
+ {% endif %}
  {% if f05 %}{{ m.figure(**f05) }}{% endif %}
  <div class="table-wrap" tabindex="0">
  <table class="rows">
@@ -21,7 +27,7 @@
     <td class="r num" data-l="Binnen 8 Wochen">{% if rt %}{{ rt["8_wochen"].quote|pct }} <span class="small">({{ rt["8_wochen"].ki95[0]|pct }}–{{ rt["8_wochen"].ki95[1]|pct }})</span>{% else %}–{% endif %}</td>
     <td class="r num" data-l="Binnen 12 Wochen">{% if rt %}{{ rt["12_wochen"].quote|pct }} <span class="small">({{ rt["12_wochen"].ki95[0]|pct }}–{{ rt["12_wochen"].ki95[1]|pct }})</span>{% else %}–{% endif %}</td></tr>
   {% endfor %}
-   <tr><th scope="row">Vergleich</th><td data-l="Bedeutung">Wirkstoffe, die in Österreich schon einmal knapp waren, ohne Blick ins Ausland</td><td class="r" data-l="Wirkstoffe heute">–</td><td class="r num" data-l="Binnen 8 Wochen">{{ fw.base["8_wochen"].quote|pct }}</td><td class="r num" data-l="Binnen 12 Wochen">{{ fw.base["12_wochen"].quote|pct }}</td></tr>
+   <tr><th scope="row">Vergleich</th><td data-l="Bedeutung">Wirkstoffe mit früherer BASG-Meldung, ohne Auslandsdaten</td><td class="r" data-l="Wirkstoffe heute">–</td><td class="r num" data-l="Binnen 8 Wochen">{{ fw.base["8_wochen"].quote|pct }}</td><td class="r num" data-l="Binnen 12 Wochen">{{ fw.base["12_wochen"].quote|pct }}</td></tr>
   </tbody>
  </table>
  </div>
@@ -72,8 +78,9 @@
 <section id="warning-list" class="block" aria-labelledby="wl-h">
  <h2 id="wl-h">Liste: <span class="num">{{ fw.rows|length }}</span> Wirkstoffe</h2>
  <div class="table-wrap" tabindex="0">
- <table id="warning-table" class="rows">
-  <thead><tr><th scope="col">Wirkstoff</th><th scope="col">Stufe</th><th scope="col">Gemeldet in</th><th scope="col">Gleicher Zulassungsinhaber</th><th scope="col" class="r">Zugelassen in AT <span class="th-sub">BASG-Register</span></th><th scope="col">Letzter Engpass in AT</th></tr></thead>
+ {% if foreign_warnings %}<p><a href="#auslandsstand">Hinweise zum Stand der Auslandslisten</a></p>{% endif %}
+ <table id="warning-table" class="rows"{% if foreign_warnings %} aria-describedby="auslandsstand"{% endif %}>
+  <thead><tr><th scope="col">Wirkstoff</th><th scope="col">Stufe</th><th scope="col">Gemeldet in</th><th scope="col">Gleicher Zulassungsinhaber</th><th scope="col" class="r">Zugelassen in AT <span class="th-sub">BASG-Register</span></th><th scope="col">Beginn der letzten BASG-Episode</th></tr></thead>
   <tbody>
   {% for r in fw.rows %}
    <tr>
@@ -83,7 +90,7 @@
     <td data-l="Gemeldet in">{{ r.country_names|join(", ") }}</td>
     <td data-l="Gleicher Zulassungsinhaber">{% for h in r.holder_hits|selectattr("names") %}{{ h.names|join(" / ") }} ({% for c in h.countries %}<abbr title="{{ COUNTRY_NAMES[c] }}">{{ c }}</abbr>{% if not loop.last %}, {% endif %}{% endfor %}){% if not loop.last %}; {% endif %}{% else %}–{% endfor %}</td>
     <td class="r num" data-l="Zugelassen in AT (BASG-Register)">{{ r.n_products }} <span class="small">Arzneispezialität{{ "en" if r.n_products != 1 }}</span></td>
-    <td class="num" data-l="Letzter Engpass in AT">{{ r.last_at|de if r.last_at else "keiner im Archiv" }}</td>
+    <td class="num" data-l="Beginn der letzten BASG-Episode">{{ r.last_at|de if r.last_at else "keine im Archiv" }}</td>
    </tr>
   {% else %}
    <tr><td colspan="6">Derzeit kein Wirkstoff mit Meldungen aus mindestens zwei Ländern.</td></tr>
@@ -143,10 +150,10 @@
 <section id="warning-method" class="block notice-block" aria-labelledby="wm-h">
  <h2 id="wm-h">So ist die Liste zu lesen</h2>
  <ul>
-  <li>Auch in der höchsten Stufe folgte bisher nur auf {% if fw.rates.A %}{{ fw.rates.A["12_wochen"].quote|pct }}{% else %}einen kleinen Teil{% endif %} der Hinweise binnen 12 Wochen eine BASG-Meldung. Die Liste eignet sich, um Bestände und Alternativen früh zu prüfen, nicht für Vorratskäufe: Hamsterkäufe verschärfen Engpässe.</li>
+  <li>Auch in der höchsten Stufe folgte bisher nur auf {% if fw.rates.A %}{{ fw.rates.A["12_wochen"].quote|pct }}{% else %}einen kleinen Teil{% endif %} der Hinweise binnen 12 Wochen eine BASG-Meldung.</li>
   <li>Die Trefferquoten stammen aus einem Rückblick mit bekannten Verzerrungen (lückenhafte ältere Daten, einige Länderlisten ohne beendete Meldungen). Eine Prüfung mit den täglich archivierten Daten folgt.</li>
   <li>„Gleicher Zulassungsinhaber“ vergleicht das erste unterscheidende Wort des Firmennamens; Konzernzugehörigkeiten werden nicht erkannt.</li>
-  <li>Die Registerhinweise beruhen auf einem eigenen Rückblick mit den BASG-Daten seit 2022 und sind ebenso wenig eine Prognose. Ein gemeldeter Wirkstoff mit anderen Inhabern ohne eigene Meldung zeigt vor allem, wo Alternativen bestehen; deren eigenes Meldungsrisiko ist erhöht, aber klein.</li>
+  <li>Die Registerhinweise beruhen auf einem eigenen Rückblick mit den BASG-Daten seit 2022. Bei einem gemeldeten Wirkstoff zeigt die Liste weitere Produkte ohne eigene Meldung. Für diese Produkte folgte bisher nur selten eine BASG-Meldung.</li>
   <li>Meldungen des BfArM (Deutschland) sind bis zu dessen Zustimmung nicht berücksichtigt.</li>
  </ul>
 </section>

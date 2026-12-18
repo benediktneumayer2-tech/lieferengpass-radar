@@ -110,6 +110,30 @@ def test_maintenance_page_is_retried_and_fetched_again_next_run(tmp_path):
     assert _fetched_recently(archive, SOURCES["ansm"]) and [e["path"] for e in _unique_files(archive, "ansm")] == [good["path"]]
 
 
+def test_sukl_sk_rejects_portal_html_and_empty_event_lists(tmp_path):
+    from stockout_at.archive import REJECTED_PATHS, last_success
+    from stockout_at.build import _unique_files
+
+    archive = Archive(tmp_path / "a")
+    url = urls()["sukl_sk"]
+    header = "Podanie;Držiteľ;Kód;Liek;Účinnosť;Predmet\n".encode()
+    good = header + b"2026-12-11;;1234A;Test;2026-12-10;O\n"  # a resumption is a readable event
+    html = b"<!DOCTYPE html><html>Zmena webovej adresy; Podanie</html>"
+
+    def fetch(body):
+        return fetch_all(archive, ["sukl_sk"], opener=opener_for({url: body}), sleep=lambda s: None)[0]
+
+    accepted = fetch(good)
+    assert accepted["ok"]
+    known_bad = next(p for p in REJECTED_PATHS if p.startswith("sukl_sk/"))
+    archive.append({**accepted, "path": known_bad, "fetched_at": "2099-12-14T05:28:14Z"})
+    for rejected in (b"", html, b"Podanie;K\xc3\xb3d\n", header, header + b"garbage;;1234A;Test;;R\n"):
+        e = fetch(rejected)
+        assert not e["ok"] and e["attempts"] == 3 and archive.read(e["path"]) == rejected
+    assert [e["path"] for e in _unique_files(archive, "sukl_sk")] == [accepted["path"]]
+    assert last_success(archive, "sukl_sk").isoformat() == accepted["fetched_at"].replace("Z", "+00:00")
+
+
 def test_stale_capture_is_left_out_and_a_new_one_fails(tmp_path):
     """A cache served an older version (ogyei 2026-10-22): the build ignores it; a new one is a failed fetch."""
     import sqlite3
@@ -283,7 +307,7 @@ def test_failed_source_is_an_error_only_for_basg_or_after_36_hours(tmp_path, mon
     from stockout_at import cli
     from stockout_at.archive import iso, utcnow
     archive = Archive(tmp_path / "a")
-    for name, hours in (("bfarm", 10), ("ema", 40), ("basg", 1)):
+    for name, hours in (("bfarm", 10), ("ema", 40), ("basg", 1), ("eudragmdp", 99)):
         archive.append({"source": name, "origin": "live", "ok": True, "warnings": [],
                         "fetched_at": iso(utcnow() - timedelta(hours=hours))})
 
@@ -295,6 +319,7 @@ def test_failed_source_is_an_error_only_for_basg_or_after_36_hours(tmp_path, mon
     assert run("ema") == 1 and "FEHLER ema: weg" in capsys.readouterr().out
     assert run("basg") == 1  # the core source always alarms
     assert run("aifa") == 1  # never fetched successfully
+    assert run("eudragmdp") == 0 and "letzter Erfolg vor 99 h" in capsys.readouterr().out
 
 
 def test_public_code_fetches_none_of_the_withheld_sources():
@@ -374,23 +399,23 @@ def test_watched_source_fails_with_one_attempt_and_only_a_warning(tmp_path, monk
 
 
 def test_daily_run_fetches_watched_sources_last_and_never_fails_on_them(tmp_path, monkeypatch, capsys):
-    import argparse
-
     from stockout_at import archive as arch, cli
     archive = Archive(tmp_path / "a")
     archive.append({"source": "basg", "origin": "live", "ok": True, "path": "basg/2026/x.xml.gz"})
     calls = []
-    for step in ("cmd_fetch", "cmd_build", "_rueckblick_json", "cmd_site", "cmd_protokoll"):
-        monkeypatch.setattr(cli, step, lambda args, step=step: calls.append(step) or 0)
+    for step in ("cmd_fetch", "cmd_build", "_export_metrics", "_rueckblick_json", "cmd_site", "_write_daily_logs", "_publish_daily_logs"):
+        monkeypatch.setattr(cli, step, lambda *args, step=step: calls.append(step) or 0)
 
     def watched(a, names=None, watch=False):
         calls.append(f"fetch_all(watch={watch})")
         return [{"source": "ema_medicines", "ok": False, "error": "gesperrt"}]
 
     monkeypatch.setattr(cli, "fetch_all", watched)
-    args = argparse.Namespace(archive=str(archive.root), db=str(tmp_path / "d" / "stockout.sqlite"), export_json=None)
+    args = _fetch_args(archive)
+    args.db, args.export_json = str(tmp_path / "d" / "stockout.sqlite"), None
     assert cli.cmd_daily(args) == 0
-    assert calls == ["cmd_fetch", "cmd_build", "_rueckblick_json", "cmd_site", "cmd_protokoll", "fetch_all(watch=True)"]
+    assert calls == ["cmd_fetch", "cmd_build", "_write_daily_logs", "_export_metrics", "_rueckblick_json",
+                     "cmd_site", "_publish_daily_logs", "fetch_all(watch=True)"]
     out = capsys.readouterr().out
     assert out.index("Schritt Protokoll: OK") < out.index("WARNUNG ema_medicines") and "Tageslauf: alles OK" in out
 
@@ -405,6 +430,63 @@ def test_daily_run_fetches_watched_sources_last_and_never_fails_on_them(tmp_path
     last = {e["source"] for e in arch.fetch_all(Archive(tmp_path / "c"), watch=True, opener=offline, sleep=lambda s: None)}
     assert regular == {n for n, s in arch.SOURCES.items() if not s.watch}
     assert last == {n for n, s in arch.SOURCES.items() if s.watch and not s.timer} and "ema_union" in last
+
+
+def test_daily_basg_timeout_cannot_write_from_yesterdays_database(tmp_path, monkeypatch, capsys):
+    from stockout_at import cli, modell
+
+    archive = Archive(tmp_path / "a")
+    fetch_all(archive, ["basg"], opener=opener_for({urls()["basg"]: BASG}))
+    args = _fetch_args(archive, source=["basg"])
+    args.db, args.export_json = str(tmp_path / "db.sqlite"), None
+    day = "2026-10-18"
+    monkeypatch.setattr(cli, "_vienna_day", lambda: day)
+    monkeypatch.setattr(cli, "fetch_all", lambda a, names: fetch_all(
+        a, names, opener=opener_for({urls()["basg"]: TimeoutError("BASG-Timeout")}), sleep=lambda s: None))
+    for step in ("cmd_site", "_rueckblick_json", "_export_metrics", "_watched"):
+        monkeypatch.setattr(cli, step, lambda args: 0)
+
+    path = archive.root / modell.LOG_DIR / day[:4] / f"{day}.csv.gz"
+    assert cli.cmd_daily(args) == 1 and not path.exists()
+    out = capsys.readouterr().out
+    assert "BASG-Timeout" in out and "kein vollständiger BASG-Stand für 2026-10-18" in out
+    prior = modell.write_log(archive.root, day, {}, "vorhanden").read_bytes()
+    assert cli.cmd_daily(args) == 1 and path.read_bytes() == prior
+
+
+def test_daily_saves_first_prediction_early_and_only_replaces_on_success(tmp_path, monkeypatch):
+    from stockout_at import cli, merkmale, modell
+
+    archive = Archive(tmp_path / "a")
+    fetch_all(archive, ["basg"], opener=opener_for({urls()["basg"]: BASG}))
+    args = _fetch_args(archive, source=["basg"])
+    args.db, args.export_json = str(tmp_path / "db.sqlite"), None
+    day = "2026-10-17"
+    monkeypatch.setattr(cli, "_vienna_day", lambda: day)
+    for step in ("cmd_fetch", "_rueckblick_json", "_export_metrics", "_watched"):
+        monkeypatch.setattr(cli, step, lambda args: 0)
+    calls = iter((0.2, 0.3, 0.4))
+
+    def predict(*args):
+        p = next(calls)
+        return {"zeilen": {"A01AA01": {"stufe": "A", "p": {h: {"z3_v0": p} for h in modell.HORIZONS}}},
+                "pruefplan": "synthetic"}
+
+    monkeypatch.setattr(modell, "predict_all", predict)
+    monkeypatch.setattr(merkmale, "rows", lambda *args: 1 / 0)
+    path = archive.root / modell.LOG_DIR / day[:4] / f"{day}.csv.gz"
+    monkeypatch.setattr(cli, "cmd_site", lambda args: int(not path.exists()))
+    assert cli.cmd_daily(args) == 1
+    assert "0.20000" in gzip.decompress(path.read_bytes()).decode()
+
+    earlier = path.read_bytes()
+    monkeypatch.setattr(merkmale, "rows", lambda *args: [{"hinweis": "", "vertrieb_eingestellt_gemeldet": 0}])
+    monkeypatch.setattr(cli, "cmd_site", lambda args: 1)
+    assert cli.cmd_daily(args) == 1 and path.read_bytes() == earlier
+
+    monkeypatch.setattr(cli, "cmd_site", lambda args: 0)
+    assert cli.cmd_daily(args) == 0
+    assert "0.40000" in gzip.decompress(path.read_bytes()).decode()
 
 
 def test_status_lists_watched_sources_apart_and_warns_after_min_hours_plus_36(tmp_path):

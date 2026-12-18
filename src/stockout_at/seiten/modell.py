@@ -100,7 +100,7 @@ def _zeile(day: date, rows: dict[str, float], events: dict[str, list[int]]) -> d
 def _blinde_flecken(conn, rueckblick_root: Path) -> dict:
     """F26, Rückblick only: new reports by their place on the last simulated log day before them, with the BASG reason.
 
-    The phase follows the prediction day, so a report counts only if the day before it lies in the simulated log."""
+    The phase follows the prediction day. The last simulated log day for a report may be up to seven days earlier."""
     beginn, _, _ = live._plan()
     logs = _read_rows(rueckblick_root, beginn)
     _, _, onsets, stand = kern.report_days(conn)
@@ -374,11 +374,11 @@ def _f25(data: dict, results: dict) -> dict:
     rows = [[f'bis Platz {num(a["platz"])}', share(a, b), cell(e, a), cell(p, b)] for a, b in zip(e["punkte"], p["punkte"])]
     return {"id": "f25", "kind": "live", "legend": _legend("Wo standen die neu Gemeldeten in der Reihung?"),
             "svg_wide": charts.f25(data, width=WIDE, uid="f25w"), "svg_narrow": charts.f25(data, width=NARROW, uid="f25n"),
-            "caption": "Alle Wirkstoffe, für die erstmals eine BASG-Meldung erschien, nach ihrem Platz in der Liste des Modells am Tag davor. "
+            "caption": "Platz der neu gemeldeten Wirkstoffe auf der Risikorangliste am letzten Protokolltag vor der Meldung, höchstens sieben Tage davor. "
                        "Die Treppe zeigt, welcher Anteil dieser Meldungen in den obersten Plätzen stand. Auf der Diagonale läge eine Liste "
                        "in zufälliger Reihenfolge. Die Plätze sind bewusst nur in sechs groben Abschnitten gezählt, damit keine einzelne Meldung erkennbar ist. "
                        f'Die Prüfung wertet nur ihre Stichtage alle 14 Tage. {results["referenzinstanz_satz"]}',
-            "table": {"caption": "Neue Meldungen bis zu einem Platz der Liste am Tag davor",
+            "table": {"caption": "Neue Meldungen nach Listenplatz am letzten Protokolltag vor der Meldung",
                       "head": ["Platz", "Anteil der Liste", "Einlaufphase", "ab Prüfungsbeginn"], "rows": rows},
             "source": "BASG-Meldungen und tägliches Vorhersageprotokoll seit 21.10.2026."}
 
@@ -392,16 +392,17 @@ def _f26(data: dict, block: dict, results: dict) -> dict:
     rows = [[name, cell("treffer", name), cell("mitte", name), cell("ueberraschung", name)] for name in names]
     rows.append(["Summe", num(g["treffer"]["n"]), num(g["mitte"]["n"]), num(g["ueberraschung"]["n"])])
     rows.append(["ohne Auslandssignal", num(g["treffer"]["ohne_auslandssignal"]), num(g["mitte"]["ohne_auslandssignal"]), num(g["ueberraschung"]["ohne_auslandssignal"])])
-    return {"id": "f26", "kind": "rueckblick", "legend": "Was sieht das Modell nicht kommen?",
+    return {"id": "f26", "kind": "rueckblick", "legend": "Wo standen neue Meldungen, je nach Grund?",
             "svg_wide": charts.f26(data, width=WIDE, uid="f26w"), "svg_narrow": charts.f26(data, width=NARROW, uid="f26n"),
             "caption": f'{num(data["meldungen"])} neue Meldungen im simulierten Rückblick vom {_day(data["von"])} bis {_day(data["bis"])}, '
-                       f'nach ihrem Platz in der Liste am Tag davor und dem Grund laut BASG. Die Einlaufphase ist nicht enthalten. '
+                       "nach dem Listenplatz am letzten Protokolltag vor der Meldung, höchstens sieben Tage davor, und dem Grund laut BASG. "
+                       "Die Einlaufphase ist nicht enthalten. "
                        f'Oben in der Liste stehen vor allem Herstellungs- und Lieferprobleme. Plötzlicher Mehrbedarf kommt dort selten vor '
                        f'und ist unter den Überraschungen der häufigste Grund. Von den {num(g["ueberraschung"]["n"])} Überraschungen hatten '
                        f'{num(g["ueberraschung"]["ohne_auslandssignal"])} kein Auslandssignal, von den {num(g["treffer"]["n"])} Treffern keine. '
                        "Der Grund ist erst mit der Meldung bekannt und dient hier nur der Beschreibung. Gezählt ist je Wirkstoff der Beginn "
                        "eines neuen Engpasses, überlappende Meldungen gelten als eine.",
-            "table": {"caption": "Neue Meldungen nach Grund und Platz am Tag davor, Anzahl und Anteil je Gruppe",
+            "table": {"caption": "Neue Meldungen nach Grund und Platz am letzten Protokolltag vor der Meldung",
                       "head": ["Grund laut BASG", "Platz 1–50", "Platz 51–400", "hinter Platz 400"], "rows": rows},
             "source": f'Simuliertes Vorhersageprotokoll 2026 mit den geprüften Gewichten von z3_v0; Grund laut BASG; BASG-Stand {_day(block["basg_stand"])}. '
                       "Das Archiv vor dem 17.10.2026 ist lückenhaft."}
@@ -414,7 +415,7 @@ def _f27(block: dict, extra: list[dict], results: dict) -> dict:
     names = {"einlauf": "Einlaufphase", "pruefung": "Prüfung"}
     rows += [[_day(z["stichtag"]), names[z["phase"]], num(z["wirkstoffe"]), num(z["erwartet"], 1),
               f'{num(z["bereich"][0], 1)}–{num(z["bereich"][1], 1)}', num(z["eingetroffen"])] for z in extra]
-    return {"id": "f27", "kind": "live" if extra else "rueckblick", "legend": _legend("Sagt das Modell auch die Gesamtzahl voraus?") if extra else "Sagt das Modell auch die Gesamtzahl voraus?",
+    return {"id": "f27", "kind": "live" if extra else "rueckblick", "legend": _legend("Stimmt auch die erwartete Gesamtzahl?") if extra else "Stimmt auch die erwartete Gesamtzahl?",
             "svg_wide": charts.f27(data, width=WIDE, uid="f27w"), "svg_narrow": charts.f27(data, width=NARROW, uid="f27n"),
             "caption": "Je Stichtag die Summe der vorhergesagten Wahrscheinlichkeiten (Linie) gegen die Zahl der Wirkstoffe, für die binnen 8 Wochen "
                        "wirklich eine neue Meldung kam (Punkte). Das Band umfasst 95 % der Streuung, die allein durch Zufall zu erwarten wäre, wenn die "

@@ -14,11 +14,12 @@ PERSOENLICHER_TEXT: tuple[str, ...] = (
     "einen Beitrag zur Verbesserung zu leisten.",
     "Das Projekt ist unabhängig, vollständig privat finanziert und verfolgt kein kommerzielles Interesse. "
     "Der Quellcode ist offen (Open Source).",
-    "Kontakt und Rückmeldungen sind jederzeit willkommen – die Kontaktdaten finden sich im Impressum.",
 )
+KONTAKT_SATZ = "Kontakt und Rückmeldungen sind jederzeit willkommen:"
+KONTAKT = ""  # public version: no e-mail address; each instance enters its own contact
 
 
 def context(q: Quellen) -> dict:
     url = q.results["vorab_registrierung"]["repository"]
     return {"name": NAME, "ort": ORT, "repository": url, "repository_label": url.removeprefix("https://"),
-            "persoenlich": PERSOENLICHER_TEXT}
+            "persoenlich": PERSOENLICHER_TEXT, "kontakt_satz": KONTAKT_SATZ, "kontakt": KONTAKT}

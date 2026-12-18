@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="{{ root }}assets/style.css?v={{ style_version }}">
 {% block head %}{% endblock %}
 </head>
-<body data-generated="{{ generated }}" data-basg-fetch="{{ basg_fetch }}">
+<body data-basg-stand="{{ basg_stand }}">
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
  <defs>
@@ -27,7 +27,7 @@
 {%- endmacro %}
 <header id="header" class="topbar">
  <a class="brand" href="{{ root or './' }}">{{ SITE_TITLE }}</a>
- <p class="fresh{{ ' is-stale' if stale }}"><span class="led" aria-hidden="true"></span><span class="fresh-w"><span class="f-on">aktuell</span><span class="f-off">veraltet</span></span> <span><span class="fresh-l">BASG-Stand </span><span class="num">{{ basg_fetch_local|replace(", ", " · ") if basg_fetch else sid }}</span></span></p>
+ <p class="fresh{{ ' is-stale' if stale }}"><span class="led" aria-hidden="true"></span><span class="fresh-w"><span class="f-on">aktuell</span><span class="f-off">veraltet</span></span> <span>BASG-Liste vom <span class="num">{{ basg_day|de }}</span>{% if basg_fetch_time %} · zuletzt abgerufen um <span class="num">{{ basg_fetch_time }}</span> Uhr{% if basg_fetch_day != basg_day %} am {{ basg_fetch_day|de }}{% endif %}{% endif %}</span></p>
  <details class="menu"><summary class="key">Menü</summary><nav aria-label="Hauptnavigation">{{ nav() }}</nav></details>
 </header>
 <div class="shell">
@@ -36,11 +36,11 @@
 <div class="notices">
  <p id="audience" class="notice"><strong>Für Fachkreise:</strong> Apotheken, Ärztinnen und Ärzte, Krankenhäuser. Fragen zur eigenen Medikation beantworten Apotheke oder Arztpraxis.</p>
  {% if stale %}
- <p class="banner" role="status"><strong>Daten möglicherweise veraltet:</strong> Der letzte erfolgreiche BASG-Abruf ({{ basg_fetch_local }}) liegt beim Erzeugen dieser Seite mehr als {{ stale_hours }} Stunden zurück.</p>
+ <p class="banner" role="status"><strong>BASG-Listenstand älter als {{ stale_hours }} Stunden:</strong> Diese Seite verwendet die Liste vom {{ basg_day|de }}.</p>
  {% endif %}
- <p class="banner" id="stale-client" role="status" hidden><strong>Daten möglicherweise veraltet:</strong> Diese Seite wurde am {{ generated_local }} erzeugt; der letzte erfolgreiche BASG-Abruf liegt mehr als {{ stale_hours }} Stunden zurück. Maßgeblich ist die aktuelle BASG-Liste.</p>
+ <p class="banner" id="stale-client" role="status" hidden><strong>BASG-Listenstand älter als {{ stale_hours }} Stunden:</strong> Diese Seite verwendet die Liste vom {{ basg_day|de }}.</p>
 </div>
-<script>(function(){var b=document.body,t=Date.parse(b.getAttribute("data-basg-fetch")||b.getAttribute("data-generated"));if(t&&Date.now()-t>{{ stale_hours }}*36e5){document.getElementById("stale-client").hidden={{ 'true' if stale else 'false' }};}})();</script>
+<script>(function(){var t=Date.parse(document.body.dataset.basgStand);if(t&&Date.now()-t>{{ stale_hours }}*36e5){document.getElementById("stale-client").hidden={{ 'true' if stale else 'false' }};}})();</script>
 {% if project_tab %}<nav class="subnav" aria-label="Projekt">{% for label, path in PROJECT_PAGES %}<a href="{{ root ~ path }}"{% if path == project_tab %} class="cur" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endif %}
 <main id="main" class="page" tabindex="-1">
 {% block main %}{% endblock %}
